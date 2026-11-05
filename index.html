@@ -1,4 +1,928 @@
-<script>
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <title>ระบบตรวจนับสต๊อก - Winsome Green Co., Ltd.</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- LINE LIFF SDK -->
+  <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+  <!-- HTML5 QR / Barcode Scanner -->
+  <script src="https://unpkg.com/html5-qrcode"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Kanit:wght@300;400;500;600;700&display=swap');
+    body { font-family: 'Kanit', sans-serif; }
+    .mono-num { font-family: 'Chakra Petch', monospace; }
+
+    input[type=number]::-webkit-inner-spin-button, 
+    input[type=number]::-webkit-outer-spin-button { 
+      -webkit-appearance: none; 
+      margin: 0; 
+    }
+    input[type=number] { -moz-appearance: textfield; }
+
+    .group-row-print {
+      background-color: #ffedd5 !important;
+      color: #9a3412 !important;
+      font-weight: bold !important;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    .group-subtotal-print {
+      background-color: #f1f5f9 !important;
+      color: #0f172a !important;
+      font-weight: bold !important;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    @media print {
+      body { 
+        background-color: white !important; 
+        color: black !important; 
+        padding: 0 !important; 
+        margin: 0 !important; 
+      }
+      .no-print { display: none !important; }
+      
+      #printReportView, #printBlankSheetView { 
+        width: 100% !important; 
+        margin: 0 !important; 
+        padding: 0 !important; 
+        border: none !important; 
+        box-shadow: none !important; 
+        color: black !important; 
+        background: white !important; 
+      }
+      
+      .print-table { 
+        width: 100% !important; 
+        border-collapse: collapse !important; 
+      }
+      
+      .print-table th, .print-table td { 
+        border: 1px solid #94a3b8 !important; 
+        color: black !important; 
+      }
+
+      thead { display: table-header-group !important; }
+      tfoot { display: table-footer-group !important; }
+      tr { break-inside: avoid !important; page-break-inside: avoid !important; }
+      .sign-section { break-inside: avoid !important; page-break-inside: avoid !important; }
+
+      @page { 
+        size: A4 landscape; 
+        margin: 5mm; 
+      }
+    }
+  </style>
+</head>
+<body id="appBody" class="bg-slate-100/80 min-h-screen text-slate-800 p-1.5 sm:p-4 md:p-6 flex flex-col justify-center items-center select-none">
+
+  <!-- Fullscreen Loading Overlay ป้องกันการกดซ้ำ -->
+  <div id="loadingOverlay" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex flex-col items-center justify-center gap-3 hidden text-white">
+    <div class="w-12 h-12 border-4 border-orange-500 border-t-transparent rounded-full animate-spin"></div>
+    <div id="loadingText" class="text-sm font-bold tracking-wide">กำลังประมวลผล...</div>
+  </div>
+
+  <!-- 1. กล่อง Login -->
+  <div id="loginBox" class="w-full max-w-sm bg-white border border-slate-200 rounded-3xl shadow-xl p-8 text-center no-print relative overflow-hidden">
+    <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-orange-500 via-amber-500 to-orange-600"></div>
+    <div class="mb-4">
+      <div class="text-2xl font-black tracking-wider text-slate-900 uppercase">Winsome Green</div>
+      <div class="text-xs font-bold text-orange-600 tracking-widest uppercase">Co., Ltd.</div>
+    </div>
+    <h2 class="text-base font-bold tracking-tight text-slate-700 uppercase">ระบบตรวจนับสต๊อกสินค้า</h2>
+    <p class="text-xs text-slate-400 mb-6">Van Sales & Branch Warehouse Audit</p>
+
+    <div class="mb-5 text-left">
+      <label class="block text-xs font-bold text-slate-600 uppercase mb-1.5">รหัสผ่านระบบ (Access Key)</label>
+      <input type="password" id="passInput" placeholder="••••••••" class="w-full bg-slate-50 border border-slate-300 focus:border-orange-500 focus:bg-white rounded-xl px-4 py-3 text-center tracking-widest text-slate-800 font-bold focus:outline-none transition shadow-sm" onkeypress="if(event.key==='Enter') verifyPass()">
+      <div id="passError" class="text-rose-600 text-xs font-medium mt-2 hidden text-center">รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง</div>
+    </div>
+
+    <button onclick="verifyPass()" id="loginBtn" class="w-full bg-orange-600 hover:bg-orange-700 active:scale-[0.98] text-white font-bold py-3 rounded-xl uppercase tracking-wider shadow-md shadow-orange-500/20 transition duration-150">
+      เข้าสู่ระบบ
+    </button>
+
+    <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-center gap-1 text-[11px] text-slate-400">
+      <span>Developed by</span>
+      <span class="font-bold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-md border border-slate-200">[PromptOps] Thep</span>
+    </div>
+  </div>
+
+  <!-- 2. Main App Console -->
+  <div id="mainApp" class="w-full max-w-6xl bg-white border border-slate-200 rounded-3xl shadow-xl p-3 sm:p-6 hidden no-print relative">
+    <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-orange-500 via-amber-500 to-orange-600 rounded-t-3xl"></div>
+
+    <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-3">
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="text-base sm:xl font-black tracking-tight text-slate-900 leading-tight">Winsome Green Co., Ltd.</h1>
+          <span class="hidden sm:inline-block bg-orange-100 text-orange-700 text-[10px] font-bold px-2 py-0.5 rounded-md border border-orange-200">[PromptOps] Thep</span>
+        </div>
+        <p class="text-[11px] sm:text-xs text-orange-600 font-semibold">ระบบตรวจนับสต๊อกสินค้า (Van Sales / Warehouse - Fast Audit)</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <span id="lineUserBadge" class="hidden text-[10px] bg-emerald-100 text-emerald-800 font-bold px-2 py-1 rounded-lg border border-emerald-200"></span>
+        <button onclick="resetAuditForm()" class="text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 border border-slate-200 px-2 py-1 rounded-xl transition" title="ล้างหน้าจอเพื่อนับคันถัดไป">
+          🔄 ล้างหน้าจอ
+        </button>
+        <button onclick="logout()" class="text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-rose-50 hover:text-rose-600 border border-slate-200 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl transition">
+          ออกจากระบบ
+        </button>
+      </div>
+    </div>
+
+    <!-- แถบแจ้งเตือนพบข้อมูลร่างที่นับค้างไว้ -->
+    <div id="draftAlert" class="hidden mb-3 bg-amber-50 border border-amber-300 rounded-2xl p-2.5 sm:p-3 flex items-center justify-between shadow-xs">
+      <div class="flex items-center gap-2 text-amber-900 text-[11px] sm:text-xs font-bold">
+        <span class="text-base">💾</span>
+        <span>พบรายการนับค้างไว้ของคลัง <span id="draftLocText" class="underline font-black"></span> (กู้คืนได้)</span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button onclick="restoreDraftData()" class="text-[10px] sm:text-xs bg-amber-600 hover:bg-amber-700 text-white px-2.5 py-1 rounded-xl font-bold transition shadow-xs">
+          ดึงยอดคืน
+        </button>
+        <button onclick="clearDraftData()" class="text-[10px] sm:text-xs bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 px-2 py-1 rounded-xl font-bold transition">
+          ✕ ลบทิ้ง
+        </button>
+      </div>
+    </div>
+
+    <!-- แถบแจ้งเตือนผลต่างขาดทุนวิกฤติ -->
+    <div id="criticalThresholdAlert" class="hidden mb-3 bg-rose-600 text-white rounded-2xl p-2.5 sm:p-3 flex items-center justify-between shadow-md animate-pulse">
+      <div class="flex items-center gap-2 text-xs sm:text-sm font-bold">
+        <span class="text-lg">🚨</span>
+        <span>แจ้งเตือนสต๊อกขาดทุนสูงผิดปกติ: ผลต่างติดลบเกินกำหนด (<span id="criticalDiffText" class="underline font-black">0.00 ฿</span> รวม VAT)</span>
+      </div>
+    </div>
+
+    <!-- แถบแจ้งเตือนโหมดแก้ไขย้อนหลัง -->
+    <div id="editModeAlert" class="hidden mb-3 bg-sky-50 border border-sky-300 rounded-2xl p-2.5 sm:p-3 flex items-center justify-between">
+      <div class="flex items-center gap-2 text-sky-800 text-[11px] sm:text-xs font-bold">
+        <span class="text-base">✏</span>
+        <span>โหมดแก้ไขย้อนหลัง: รอบ <span id="editModeDateText" class="text-sky-950 font-black underline"></span> คลัง <span id="editModeLocText" class="text-sky-950 font-black underline"></span></span>
+      </div>
+      <button onclick="cancelEditMode()" class="text-[10px] sm:text-xs bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 px-2 py-1 rounded-xl font-bold transition">
+        ✕ ยกเลิก
+      </button>
+    </div>
+
+    <!-- เมนูสลับแท็บหลัก -->
+    <div class="flex border-b border-slate-200 mb-3 text-xs sm:text-sm font-bold">
+      <button id="tabCountBtn" onclick="switchTab('count')" class="flex-1 py-2 text-center border-b-2 border-orange-600 text-orange-600 transition">
+        📦 ตรวจนับสต๊อก (Active)
+      </button>
+      <button id="tabPrintBtn" onclick="switchTab('print')" class="flex-1 py-2 text-center border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition">
+        🖨️ ประวัติและพิมพ์รายงาน (History)
+      </button>
+    </div>
+
+    <!-- TAB 1: ตรวจนับใหม่ -->
+    <div id="tabCountContent">
+      <div class="space-y-2.5 mb-3 bg-slate-50 border border-slate-200/80 p-3 rounded-2xl">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">ทะเบียนรถ / คลังสาขา (Target Location)</label>
+            <select id="locSelect" onchange="checkDraftForSelectedLoc()" class="w-full bg-white border border-slate-300 focus:border-orange-500 rounded-xl p-2 text-slate-800 font-medium text-xs sm:text-sm focus:outline-none shadow-sm">
+              <option value="">-- กำลังโหลดข้อมูลคลัง/รถ... --</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">ชื่อเจ้าหน้าที่ผู้นับสต๊อก (Auditor)</label>
+            <input type="text" id="auditorInput" placeholder="ระบุชื่อผู้นับสต๊อก" class="w-full bg-white border border-slate-300 focus:border-orange-500 rounded-xl p-2 text-slate-800 text-xs sm:text-sm focus:outline-none shadow-sm">
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-2">
+          <button onclick="fetchStock()" class="flex-1 bg-orange-600 hover:bg-orange-700 active:scale-[0.99] text-white font-bold py-2 rounded-xl shadow-sm text-xs sm:text-sm uppercase tracking-wider transition">
+            🔄 โหลดสต๊อกคงเหลือตามระบบ
+          </button>
+          <button onclick="openBlankSheetModal()" class="bg-slate-800 hover:bg-slate-900 active:scale-[0.99] text-white font-bold py-2 px-3 rounded-xl shadow-sm text-xs uppercase tracking-wider transition flex items-center justify-center gap-1.5">
+            📝 <span>พิมพ์ใบตรวจนับเปล่า</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- แบนเนอร์แสดงสรุปยอดรวมระบบก่อนตรวจนับ -->
+      <div id="preAuditSummaryBanner" class="hidden mb-3 bg-gradient-to-r from-amber-500/10 via-orange-500/10 to-amber-50/50 border border-amber-300 rounded-2xl p-3 shadow-sm">
+        <div class="flex items-center justify-between mb-2 border-b border-amber-200/80 pb-1.5">
+          <div class="flex items-center gap-1.5">
+            <span class="text-base">📋</span>
+            <span class="text-xs font-bold text-amber-950 uppercase">สรุปยอดระบบที่มีก่อนตรวจนับ (Baseline Snapshot)</span>
+          </div>
+          <span id="bannerLocText" class="text-[11px] font-black text-orange-700 bg-white px-2 py-0.5 rounded-lg border border-orange-200 shadow-xs"></span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 text-left">
+          <div class="bg-white border border-amber-200 rounded-xl p-2.5">
+            <div class="text-[10px] text-slate-500 font-bold uppercase">จำนวนรายการ</div>
+            <div id="bannerItemCount" class="text-sm sm:text-base font-black text-slate-800 mono-num mt-0.5">0 รายการ</div>
+          </div>
+          <div class="bg-white border border-amber-200 rounded-xl p-2.5">
+            <div class="text-[10px] text-slate-500 font-bold uppercase">จำนวนรวมระบบ</div>
+            <div id="bannerTotalQty" class="text-sm sm:text-base font-black text-slate-800 mono-num mt-0.5">0 หน่วย</div>
+          </div>
+          <div class="bg-white border border-amber-200 rounded-xl p-2.5">
+            <div class="text-[10px] text-slate-500 font-bold uppercase">ยอดก่อน VAT (Excl. VAT)</div>
+            <div id="bannerTotalNetVal" class="text-sm sm:text-base font-black text-slate-800 mono-num mt-0.5">0.00 ฿</div>
+          </div>
+          <div class="bg-white border border-amber-200 rounded-xl p-2.5">
+            <div class="text-[10px] text-slate-500 font-bold uppercase">ยอดรวม VAT (Inc. VAT)</div>
+            <div id="bannerTotalVal" class="text-sm sm:text-base font-black text-orange-600 mono-num mt-0.5">0.00 ฿</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="tableContainer" class="hidden">
+        <!-- แถบสวิตช์เลือกโหมดตรวจนับ -->
+        <div class="bg-slate-100 p-1 rounded-2xl mb-2.5 flex items-center border border-slate-200">
+          <button id="modeTableBtn" onclick="switchCountMode('table')" class="flex-1 py-1.5 rounded-xl font-bold text-xs transition bg-white text-orange-600 shadow-sm">
+            📋 โหมดตารางเดิม (Table View)
+          </button>
+          <button id="modeFocusBtn" onclick="switchCountMode('focus')" class="flex-1 py-1.5 rounded-xl font-bold text-xs transition text-slate-600 hover:text-slate-900">
+            📱 โหมดตรวจนับด่วนมือถือ (Focus View)
+          </button>
+        </div>
+
+        <!-- แถบเครื่องมือสแกนบาร์โค้ด & ปุ่มลัดนับยอดตรงกัน -->
+        <div class="bg-gradient-to-r from-orange-500/10 via-amber-500/10 to-transparent border border-orange-200 p-2.5 rounded-2xl mb-2.5 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button onclick="toggleScannerModal()" class="bg-orange-600 hover:bg-orange-700 active:scale-95 text-white font-bold px-3 py-1.5 rounded-xl text-xs flex items-center gap-1 shadow-sm transition">
+              📷 <span>เปิดกล้องสแกน (+1)</span>
+            </button>
+            <button onclick="fillMatchAllVisible()" title="ดึงยอดระบบใส่เป็นยอดนับจริงสำหรับรายการที่ยังไม่ได้นับ" class="bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold px-3 py-1.5 rounded-xl text-xs flex items-center gap-1 shadow-sm transition">
+              ⚡ <span>ดึงยอดตรงทุกตัวที่แสดง</span>
+            </button>
+            <span id="scanStatusMsg" class="text-xs font-semibold text-orange-700 hidden"></span>
+          </div>
+          <div class="flex items-center gap-1.5 w-full sm:w-auto">
+            <input type="text" id="barcodeGunInput" placeholder="⚡ ยิงบาร์โค้ด (+1)" class="w-full sm:w-48 bg-white border border-slate-300 rounded-xl px-2.5 py-1 text-xs text-slate-800 font-mono focus:border-orange-500 focus:outline-none" onkeypress="handleGunScan(event)">
+          </div>
+        </div>
+
+        <!-- การ์ดยอดสรุปหลัก 3 ช่อง (แยกยอดก่อน VAT, VAT และรวม VAT ชัดเจน) -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-2.5 text-center">
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-left">
+            <div class="text-[10px] font-bold text-slate-500 uppercase truncate">สต๊อกระบบ (รวม VAT)</div>
+            <div id="sumSysVal" class="text-base sm:text-lg font-black text-slate-800 mono-num mt-0.5 truncate">0.00 ฿</div>
+            <div class="text-[10px] text-slate-500 flex justify-between mt-1 pt-1 border-t border-slate-200">
+              <span>ก่อน VAT: <span id="sumSysNetVal" class="font-bold mono-num">0.00 ฿</span></span>
+              <span>VAT: <span id="sumSysVatVal" class="font-bold mono-num text-orange-600">0.00 ฿</span></span>
+            </div>
+            <div id="sumSysQty" class="text-[10px] text-slate-400 font-semibold mono-num truncate mt-0.5">รวม: 0 หน่วย</div>
+          </div>
+
+          <div class="bg-orange-50/70 border border-orange-200 rounded-xl p-2.5 text-left">
+            <div class="text-[10px] font-bold text-orange-700 uppercase truncate">นับได้จริง (รวม VAT)</div>
+            <div id="sumActVal" class="text-base sm:text-lg font-black text-orange-600 mono-num mt-0.5 truncate">0.00 ฿</div>
+            <div class="text-[10px] text-orange-800 flex justify-between mt-1 pt-1 border-t border-orange-200">
+              <span>ก่อน VAT: <span id="sumActNetVal" class="font-bold mono-num">0.00 ฿</span></span>
+              <span>VAT: <span id="sumActVatVal" class="font-bold mono-num text-orange-700">0.00 ฿</span></span>
+            </div>
+            <div id="sumActQty" class="text-[10px] text-orange-700 font-semibold mono-num truncate mt-0.5">นับ: 0 หน่วย</div>
+          </div>
+
+          <div id="diffCard" class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-left">
+            <div class="text-[10px] font-bold text-slate-500 uppercase truncate">ผลต่างสุทธิ (Diff รวม VAT)</div>
+            <div id="sumDiffVal" class="text-base sm:text-lg font-black text-slate-700 mono-num mt-0.5 truncate">0.00 ฿</div>
+            <div class="text-[10px] text-slate-600 flex justify-between mt-1 pt-1 border-t border-slate-200">
+              <span>ก่อน VAT: <span id="sumDiffNetVal" class="font-bold mono-num">0.00 ฿</span></span>
+              <span>VAT: <span id="sumDiffVatVal" class="font-bold mono-num">0.00 ฿</span></span>
+            </div>
+            <div id="sumDiffQty" class="text-[10px] text-slate-600 font-semibold mono-num truncate mt-0.5">ต่าง: 0 หน่วย</div>
+          </div>
+        </div>
+
+        <!-- การ์ดสรุปผลต่างรายกลุ่ม: พับเก็บได้ -->
+        <div class="bg-white border border-slate-200 rounded-2xl mb-2.5 shadow-sm overflow-hidden">
+          <div onclick="toggleCategoryAccordion()" class="bg-slate-50/80 p-2 sm:p-2.5 flex justify-between items-center cursor-pointer hover:bg-slate-100 transition">
+            <div class="text-[11px] sm:text-xs font-bold text-slate-700 flex items-center gap-1.5">
+              <span>📊 สรุปผลต่างรายกลุ่มและราคาขาย (แยกยอดก่อน VAT & รวม VAT)</span>
+              <span id="catSummaryBadge" class="text-[9px] bg-slate-200 text-slate-600 px-1.5 py-0.5 rounded font-bold">พับอยู่</span>
+            </div>
+            <span id="accordionArrow" class="text-xs text-slate-500 font-bold transition-transform transform">▼</span>
+          </div>
+          <div id="categorySummaryContent" class="hidden p-2.5 border-t border-slate-100 max-h-52 overflow-y-auto">
+            <div id="categorySummaryList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-1.5 text-xs"></div>
+          </div>
+        </div>
+
+        <!-- แถบกรองกลุ่มสินค้า, สถานะการนับ และค้นหาด่วน -->
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-2 mb-2.5 flex flex-col sm:flex-row items-center justify-between gap-2 shadow-sm">
+          <div class="flex items-center gap-1.5 w-full sm:w-auto flex-1 flex-wrap">
+            <span class="text-xs font-bold text-slate-600 whitespace-nowrap">🏷️ กลุ่ม:</span>
+            <select id="groupFilterSelect" onchange="applyFilters()" class="w-full sm:w-44 bg-white border border-slate-300 focus:border-orange-500 rounded-xl px-2.5 py-1 text-xs text-slate-800 font-semibold focus:outline-none shadow-sm">
+              <option value="ALL">-- สินค้าทุกกลุ่ม (ทั้งหมด) --</option>
+            </select>
+
+            <span class="text-xs font-bold text-slate-600 whitespace-nowrap sm:ml-1">📌 สถานะ:</span>
+            <select id="statusFilterSelect" onchange="applyFilters()" class="w-full sm:w-40 bg-white border border-slate-300 focus:border-orange-500 rounded-xl px-2.5 py-1 text-xs text-slate-800 font-semibold focus:outline-none shadow-sm">
+              <option value="ALL">-- แสดงทั้งหมด --</option>
+              <option value="DIFF_ONLY" class="text-amber-600 font-bold">⚡ ดูเฉพาะตัวไม่ตรง (Diff Only)</option>
+              <option value="UNCOUNTED" class="text-rose-600 font-bold">⚠️ ยังไม่ถูกเช็ค (ยังไม่นับ)</option>
+              <option value="COUNTED" class="text-emerald-600 font-bold">✓ เช็คแล้ว (นับแล้ว)</option>
+            </select>
+
+            <button onclick="filterUncountedOnly()" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-300 px-2.5 py-1 rounded-xl text-xs font-bold transition active:scale-95 whitespace-nowrap">
+              🚨 ยังไม่เช็ค (<span id="uncountedCountBadge">0</span>)
+            </button>
+          </div>
+
+          <div class="flex items-center gap-1.5 w-full sm:w-auto">
+            <div class="relative w-full sm:w-48">
+              <input type="text" id="searchInput" oninput="applyFilters()" placeholder="🔍 ค้นหาสินค้า..." class="w-full bg-white border border-slate-300 focus:border-orange-500 rounded-xl pl-2.5 pr-7 py-1 text-xs text-slate-800 focus:outline-none shadow-sm">
+              <button onclick="clearSearch()" class="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs font-bold">&times;</button>
+            </div>
+            <span id="rowCountBadge" class="text-[10px] sm:text-[11px] font-bold bg-orange-100 text-orange-800 px-2 py-1 rounded-lg border border-orange-200 whitespace-nowrap">
+              0 รายการ
+            </span>
+          </div>
+        </div>
+
+        <!-- VIEW A: โหมดตารางเดิม (Table View) -->
+        <div id="countTableView" class="overflow-x-auto border border-slate-200 rounded-2xl mb-2.5 max-h-[50vh] sm:max-h-[55vh] overflow-y-auto bg-white shadow-sm">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead class="sticky top-0 bg-slate-100/95 backdrop-blur-sm border-b border-slate-200 text-slate-600 font-bold z-10">
+              <tr>
+                <th class="p-2">สินค้า</th>
+                <th class="p-1.5 text-right whitespace-nowrap">ราคาก่อน VAT</th>
+                <th class="p-1.5 text-center whitespace-nowrap">VAT</th>
+                <th class="p-1.5 text-right whitespace-nowrap">ราคารวม VAT</th>
+                <th class="p-1.5 text-center whitespace-nowrap">ระบบ</th>
+                <th class="p-1.5 text-center min-w-[190px] whitespace-nowrap">นับจริง (คีย์ / ลัด)</th>
+                <th class="p-1.5 text-center min-w-[70px] whitespace-nowrap">ต่าง</th>
+                <th class="p-1.5 text-right min-w-[85px] whitespace-nowrap">มูลค่าต่าง (รวม VAT)</th>
+                <th class="p-1.5">หมายเหตุ</th>
+                <th class="p-1.5 text-center w-12">จัดการ</th>
+              </tr>
+            </thead>
+            <tbody id="stockTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+
+        <!-- VIEW B: โหมดตรวจนับด่วนมือถือ (Mobile Focus Mode) -->
+        <div id="countFocusView" class="hidden mb-2.5">
+          <div class="bg-white border-2 border-orange-500 rounded-3xl p-4 shadow-lg text-center relative overflow-hidden">
+            <div class="flex justify-between items-center mb-2">
+              <span id="focusIndexBadge" class="text-[11px] font-bold text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-full">รายการ 1/1</span>
+              <span id="focusGroupBadge" class="text-[11px] font-bold text-orange-700 bg-orange-50 border border-orange-200 px-2.5 py-0.5 rounded-full truncate max-w-[180px]">กลุ่ม</span>
+            </div>
+
+            <div class="mb-3">
+              <div id="focusItemCode" class="text-base font-black text-slate-900 tracking-wider">3101XX</div>
+              <div id="focusItemName" class="text-xs text-slate-600 font-medium">ชื่อสินค้า</div>
+              <div id="focusItemPrice" class="text-[11px] text-slate-400 mt-0.5">ก่อน VAT 0.00 ฿ | รวม VAT 0.00 ฿</div>
+            </div>
+
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-2.5 mb-3 flex justify-around items-center">
+              <div>
+                <div class="text-[10px] text-slate-400 font-bold uppercase">ยอดระบบ (กล่อง)</div>
+                <div id="focusSysBox" class="text-base font-black text-slate-800 mono-num">0</div>
+              </div>
+              <div id="focusSysPcsBox">
+                <div class="text-[10px] text-slate-400 font-bold uppercase">ยอดระบบ (เศษ/EA)</div>
+                <div id="focusSysPcs" class="text-base font-black text-amber-700 mono-num">0</div>
+              </div>
+            </div>
+
+            <div class="bg-orange-50/50 border border-orange-200 rounded-2xl p-3 mb-3">
+              <div class="text-xs font-bold text-orange-800 mb-2">ป้อนยอดนับจริง (หน้างาน):</div>
+              <div class="flex items-center justify-center gap-3">
+                <div class="flex flex-col items-center">
+                  <span class="text-[10px] font-bold text-slate-600 mb-1" id="focusLabelBox">กล่อง</span>
+                  <div class="flex items-center gap-1">
+                    <button onclick="adjustFocusBox(-1)" class="w-9 h-9 bg-white border border-slate-300 active:bg-slate-200 rounded-xl font-black text-lg shadow-sm">-</button>
+                    <input type="number" id="focusInputBox" min="0" max="9999" oninput="updateFocusInput(this.value, null)" class="w-16 h-10 text-center font-bold text-lg text-orange-600 border border-slate-300 rounded-xl shadow-inner focus:outline-none mono-num">
+                    <button onclick="adjustFocusBox(1)" class="w-9 h-9 bg-white border border-slate-300 active:bg-slate-200 rounded-xl font-black text-lg shadow-sm">+</button>
+                  </div>
+                </div>
+
+                <div id="focusPcsContainer" class="flex flex-col items-center">
+                  <span class="text-[10px] font-bold text-slate-600 mb-1" id="focusLabelPcs">เศษ</span>
+                  <div class="flex items-center gap-1">
+                    <button onclick="adjustFocusPcs(-1)" class="w-9 h-9 bg-white border border-slate-300 active:bg-slate-200 rounded-xl font-black text-lg shadow-sm">-</button>
+                    <input type="number" id="focusInputPcs" min="0" oninput="updateFocusInput(null, this.value)" class="w-14 h-10 text-center font-bold text-lg text-amber-600 border border-slate-300 rounded-xl shadow-inner focus:outline-none mono-num">
+                    <button onclick="adjustFocusPcs(1)" class="w-9 h-9 bg-white border border-slate-300 active:bg-slate-200 rounded-xl font-black text-lg shadow-sm">+</button>
+                  </div>
+                </div>
+              </div>
+
+              <button onclick="matchFocusCurrent()" class="w-full mt-3 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold py-2 rounded-xl text-xs flex items-center justify-center gap-1 shadow-sm transition">
+                ✓ <span>ยอดตรงกับระบบ (Match & Next)</span>
+              </button>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 mb-3 px-1 text-xs">
+              <div class="text-left">
+                <span class="text-slate-400 font-bold block text-[10px]">ผลต่างรายการนี้:</span>
+                <span id="focusDiffText" class="font-bold mono-num text-slate-700">-</span>
+              </div>
+              <div class="text-right flex-1 max-w-[170px]">
+                <span class="text-slate-400 font-bold block text-[10px]">หมายเหตุ:</span>
+                <select id="focusRemarkSelect" onchange="updateFocusRemark(this.value)" class="w-full bg-white border border-slate-300 rounded-lg p-1 text-[11px] focus:outline-none">
+                  <option value="">-</option>
+                  <option value="ไม่มีเลขในระบบ">ไม่มีเลขในระบบ</option>
+                  <option value="สลับสี">สลับสี</option>
+                  <option value="ของจริงเสีย">ของจริงเสีย</option>
+                  <option value="อื่นๆ">อื่นๆ</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="prevFocusItem()" class="bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 font-bold py-2.5 rounded-xl text-xs transition">
+                ⬅️ ก่อนหน้า
+              </button>
+              <button onclick="nextFocusItem()" class="bg-orange-600 hover:bg-orange-700 active:scale-95 text-white font-bold py-2.5 rounded-xl text-xs shadow-md transition">
+                ถัดไป ➡️
+              </button>
+            </div>
+
+            <div id="focusDeleteContainer" class="mt-3 hidden">
+              <button onclick="deleteFocusCurrentItem()" class="w-full bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-300 font-bold py-2 rounded-xl text-xs transition active:scale-95 flex items-center justify-center gap-1">
+                🗑️ <span>ลบรายการนี้ออกจากการตรวจนับ</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- แถบเพิ่มสินค้าเกินนอกระบบ -->
+        <div class="mb-3 p-2.5 border border-dashed border-amber-300 bg-amber-50/60 rounded-2xl flex flex-col sm:flex-row gap-2 items-center">
+          <div class="text-xs font-bold text-amber-900 uppercase whitespace-nowrap">➕ สินค้าเกินนอกระบบ:</div>
+          <input type="text" id="addItemCode" placeholder="ระบุ Item Code หรือ Barcode" class="w-full sm:w-2/3 bg-white border border-amber-300 rounded-xl px-2.5 py-1 text-xs text-slate-800 font-mono uppercase focus:border-orange-500 focus:outline-none">
+          <button onclick="addExtraItem()" class="w-full sm:w-1/3 bg-amber-600 hover:bg-amber-700 active:scale-95 text-white font-bold py-1.5 rounded-xl text-xs uppercase shadow-sm transition">
+            เพิ่มเข้ารายการ
+          </button>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-2">
+          <button id="saveBtn" onclick="submitData(false)" class="flex-1 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 active:scale-[0.99] text-white font-bold py-3 rounded-2xl text-sm sm:text-base uppercase tracking-wider shadow-md transition">
+            💾 บันทึกผลการตรวจนับทั้งหมด
+          </button>
+          <button id="saveGroupBtn" onclick="submitData(true)" class="bg-amber-600 hover:bg-amber-700 active:scale-[0.99] text-white font-bold py-3 px-3.5 rounded-2xl text-xs sm:text-sm uppercase tracking-wider shadow-md transition">
+            🏷️ บันทึกเฉพาะกลุ่มที่เลือก
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: ค้นหาและพิมพ์ย้อนหลัง -->
+    <div id="tabPrintContent" class="hidden">
+      <div class="space-y-3 bg-slate-50 border border-slate-200 p-3 sm:p-4 rounded-2xl text-xs sm:text-sm mb-4">
+        <div>
+          <div class="flex justify-between items-center mb-1">
+            <label class="block text-xs font-bold text-slate-700">เลือกทะเบียนรถ / คลังสาขา (Target Location)</label>
+            <button onclick="initPrintTab()" class="text-[11px] text-orange-600 hover:underline font-bold">🔄 รีเฟรชรายชื่อคลัง</button>
+          </div>
+          <select id="histLocSelect" onchange="loadHistoryDates()" class="w-full bg-white border border-slate-300 focus:border-orange-500 rounded-xl p-2 text-slate-800 text-xs sm:text-sm focus:outline-none">
+            <option value="">-- กำลังโหลดรายการคลัง... --</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">เลือกรอบวัน-เวลาที่ตรวจนับ (Audit Timestamp)</label>
+          <select id="histDateSelect" class="w-full bg-white border border-slate-300 focus:border-orange-500 rounded-xl p-2 text-slate-800 text-xs sm:text-sm focus:outline-none">
+            <option value="">-- กรุณาเลือกทะเบียนรถ/คลังก่อน --</option>
+          </select>
+        </div>
+        
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+          <button onclick="fetchHistoryReport()" class="w-full bg-slate-800 hover:bg-slate-900 active:scale-[0.99] text-white font-bold py-2.5 rounded-xl uppercase tracking-wider shadow-sm transition flex items-center justify-center gap-1.5">
+            🔍 <span>เรียกดูรายงานเพื่อสั่งพิมพ์</span>
+          </button>
+          <button onclick="loadHistoryToEdit()" class="w-full bg-sky-600 hover:bg-sky-700 active:scale-[0.99] text-white font-bold py-2.5 rounded-xl uppercase tracking-wider shadow-sm transition flex items-center justify-center gap-1.5">
+            ✏️ <span>ดึงรายการกลับไปแก้ไข (Edit)</span>
+          </button>
+        </div>
+
+        <div id="quickRecentBox" class="hidden mt-3 pt-2.5 border-t border-slate-200">
+          <div class="text-[11px] font-bold text-slate-600 mb-1.5 flex items-center gap-1">
+            <span>⚡ รอบที่เพิ่งตรวจนับล่าสุดบนเครื่องนี้:</span>
+          </div>
+          <div class="flex items-center justify-between bg-white border border-orange-200 rounded-xl p-2">
+            <div>
+              <span id="quickRecentLoc" class="font-bold text-orange-700 text-xs"></span>
+              <span id="quickRecentDate" class="text-[10px] text-slate-500 block"></span>
+            </div>
+            <div class="flex gap-1.5">
+              <button onclick="quickOpenRecentReport()" class="bg-slate-800 hover:bg-slate-900 text-white font-bold px-2.5 py-1 rounded-lg text-xs transition">
+                🖨️ ดูรายงาน
+              </button>
+              <button onclick="quickEditRecentReport()" class="bg-sky-600 hover:bg-sky-700 text-white font-bold px-2.5 py-1 rounded-lg text-xs transition">
+                ✏️ แก้ไข
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="mt-4 pt-2.5 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between text-[10px] sm:text-[11px] text-slate-400 gap-1">
+      <div>ระบบบริหารจัดการและตรวจนับสต๊อก © Winsome Green Co., Ltd.</div>
+      <div class="font-medium">Designed & Built by <span class="text-orange-600 font-bold">[PromptOps] Thep</span></div>
+    </div>
+  </div>
+
+  <!-- 📷 หน้าต่างสแกนเนอร์มาตรฐานสากล -->
+  <div id="scannerModal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-md z-50 flex flex-col items-center justify-between p-3 sm:p-5 hidden">
+    <div class="w-full max-w-md flex justify-between items-center text-white pb-2 border-b border-white/10">
+      <div class="flex items-center gap-2">
+        <span class="text-base">📷</span>
+        <span class="text-xs sm:text-sm font-bold">สแกนเนอร์ / คีย์รหัสนับด่วน</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="torchToggleBtn" onclick="toggleTorchLight()" class="text-xs font-bold bg-white/20 hover:bg-white/30 text-amber-300 px-2.5 py-1 rounded-xl transition flex items-center gap-1 border border-white/20">
+          💡 <span>ไฟฉาย: ปิด</span>
+        </button>
+        <button onclick="toggleScannerModal()" class="text-white/70 hover:text-white text-2xl font-bold px-2">&times;</button>
+      </div>
+    </div>
+
+    <div class="w-full max-w-md my-auto flex flex-col items-center">
+      <div id="reader" class="overflow-hidden rounded-2xl border-2 border-orange-500 w-full max-h-40 bg-black shadow-lg mb-2"></div>
+      
+      <div class="w-full bg-slate-900/90 border border-slate-700 rounded-xl p-2 flex items-center gap-1.5 shadow-md mb-2">
+        <input type="text" id="manualScanInput" placeholder="🔍 พิมพ์ Item Code / Barcode (+1)" 
+          class="flex-1 bg-slate-800 border border-slate-600 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-slate-400 font-mono uppercase focus:outline-none focus:border-orange-500"
+          onkeypress="handleManualScanKey(event)">
+        <button onclick="submitManualScan()" class="bg-orange-600 hover:bg-orange-700 text-white font-bold px-3 py-1.5 rounded-lg text-xs tracking-wider transition active:scale-95 shrink-0">
+          นับ (+1)
+        </button>
+      </div>
+
+      <div id="scanStatusNotification" class="w-full mb-1.5 text-center text-[11px] font-bold py-1 px-3 rounded-lg bg-emerald-500 text-white shadow-sm hidden">
+        ✓ สแกนสำเร็จ: <span id="notificationCodeText"></span>
+      </div>
+
+      <div id="scannedFeedbackCard" class="w-full bg-white rounded-2xl p-3 shadow-2xl border border-slate-200 transition-all transform duration-150">
+        <div class="flex justify-between items-start mb-2">
+          <div class="flex-1 mr-2 truncate">
+            <span id="scanCardCode" class="text-xs font-black text-orange-600 mono-num block truncate">ยังไม่มีการสแกน</span>
+            <span id="scanCardName" class="text-xs font-bold text-slate-800 block truncate">เล็งกล้องหรือพิมพ์รหัสสินค้าด้านบน</span>
+          </div>
+          <span id="scanCardUom" class="text-[10px] font-bold bg-slate-100 text-slate-600 px-2 py-0.5 rounded-lg border border-slate-200 uppercase">EA</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 mb-2">
+          <div class="bg-slate-100 border border-slate-200 rounded-xl p-2 text-center">
+            <span class="text-[10px] font-bold text-slate-500 uppercase block">ยอดระบบ (Snapshot)</span>
+            <span id="scanCardSysQty" class="text-lg font-black text-slate-800 mono-num">0</span>
+          </div>
+
+          <div class="bg-orange-50 border border-orange-200 rounded-xl p-2 text-center">
+            <span class="text-[10px] font-bold text-orange-700 uppercase block">ยอดนับจริง (หน้างาน)</span>
+            <div class="flex items-center justify-center gap-1 mt-0.5">
+              <button onclick="adjustScannedItemQty(-1)" class="w-7 h-7 bg-white border border-slate-300 rounded-md font-black text-sm active:bg-slate-100 shadow-xs">-</button>
+              <input type="number" id="scanCardQtyInput" min="0" oninput="directUpdateScannedQty(this.value)" class="w-14 h-7 text-center text-base font-black text-orange-600 mono-num border border-slate-300 rounded-md bg-white focus:outline-none focus:border-orange-500 shadow-inner">
+              <button onclick="adjustScannedItemQty(1)" class="w-7 h-7 bg-white border border-slate-300 rounded-md font-black text-sm active:bg-slate-100 shadow-xs">+</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-4 gap-1.5 pt-1 border-t border-slate-200 mb-2.5">
+          <button onclick="adjustScannedItemQty(1)" class="bg-slate-50 hover:bg-orange-50 active:bg-orange-100 border border-slate-300 text-slate-800 font-black py-1 rounded-lg text-xs mono-num shadow-xs transition">
+            +1
+          </button>
+          <button onclick="adjustScannedItemQty(5)" class="bg-slate-50 hover:bg-orange-50 active:bg-orange-100 border border-slate-300 text-slate-800 font-black py-1 rounded-lg text-xs mono-num shadow-xs transition">
+            +5
+          </button>
+          <button onclick="adjustScannedItemQty(10)" class="bg-slate-50 hover:bg-orange-50 active:bg-orange-100 border border-slate-300 text-slate-800 font-black py-1 rounded-lg text-xs mono-num shadow-xs transition">
+            +10
+          </button>
+          <button onclick="matchScannedItemSystem()" title="ดึงยอดเท่ากับระบบทันที" class="bg-emerald-50 hover:bg-emerald-100 active:bg-emerald-200 border border-emerald-300 text-emerald-800 font-bold py-1 rounded-lg text-xs shadow-xs transition">
+            =ระบบ
+          </button>
+        </div>
+
+        <div class="flex gap-2">
+          <button id="resumeScanBtn" onclick="resumeScanningNext()" class="flex-1 bg-orange-600 hover:bg-orange-700 active:scale-95 text-white font-bold py-2 rounded-xl text-xs shadow-md transition flex items-center justify-center gap-1">
+            📷 <span>สแกนชิ้นต่อไป (Next)</span>
+          </button>
+          <button onclick="toggleScannerModal()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold px-4 py-2 rounded-xl text-xs transition">
+            เสร็จสิ้น
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="w-full max-w-md text-center text-[10px] text-white/50 pt-1">
+      💡 สามารถพิมพ์รหัสหรือบาร์โค้ดลงในช่องค้นหาด้านบนได้ทันที
+    </div>
+  </div>
+
+  <!-- 🆕 Modal ลงทะเบียนสินค้าใหม่นอกระบบทันที -->
+  <div id="newItemModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full p-5 text-left border border-slate-200">
+      <div class="flex items-center gap-2 mb-3">
+        <div class="w-9 h-9 rounded-2xl bg-amber-100 flex items-center justify-center text-amber-700 text-lg font-bold">➕</div>
+        <div>
+          <h3 class="font-bold text-slate-900 text-base">ไม่พบสินค้านี้ในระบบ</h3>
+          <p class="text-xs text-slate-500">กรุณาระบุรายละเอียดเพื่อเพิ่มตรวจนับนอกระบบ</p>
+        </div>
+      </div>
+
+      <div class="space-y-2.5 text-xs">
+        <div>
+          <label class="block font-bold text-slate-700 mb-0.5">รหัสสินค้า / บาร์โค้ด</label>
+          <input type="text" id="modalNewItemCode" class="w-full bg-slate-100 border border-slate-300 rounded-xl p-2 font-mono font-bold text-slate-700 uppercase" readonly>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-0.5">ชื่อสินค้า <span class="text-rose-500">*</span></label>
+          <input type="text" id="modalNewItemName" placeholder="เช่น ไอศกรีมรสพิเศษ / สินค้าแถม" class="w-full bg-white border border-slate-300 focus:border-orange-500 rounded-xl p-2 font-medium focus:outline-none">
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block font-bold text-slate-700 mb-0.5">กลุ่มสินค้า</label>
+            <input type="text" id="modalNewItemGroup" placeholder="เช่น สินค้าใหม่ / อื่นๆ" value="สินค้าไม่มีในระบบ" class="w-full bg-white border border-slate-300 focus:border-orange-500 rounded-xl p-2 focus:outline-none">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-0.5">ราคาก่อน VAT (฿)</label>
+            <input type="number" id="modalNewItemPrice" placeholder="0.00" value="0" class="w-full bg-white border border-slate-300 focus:border-orange-500 rounded-xl p-2 focus:outline-none mono-num">
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block font-bold text-slate-700 mb-0.5">หน่วยนับ (UOM)</label>
+            <input type="text" id="modalNewItemUom" placeholder="EA, ถ้วย, แท่ง" value="EA" class="w-full bg-white border border-slate-300 focus:border-orange-500 rounded-xl p-2 focus:outline-none">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-0.5">บรรจุ/กล่อง (Pack Size)</label>
+            <input type="number" id="modalNewItemPackSize" placeholder="1" value="1" min="1" class="w-full bg-white border border-slate-300 focus:border-orange-500 rounded-xl p-2 focus:outline-none mono-num">
+          </div>
+        </div>
+      </div>
+
+      <div class="flex gap-2 mt-4">
+        <button onclick="confirmCreateNewItem()" class="flex-1 bg-orange-600 hover:bg-orange-700 active:scale-95 text-white font-bold py-2.5 rounded-xl text-xs shadow-md transition">
+          ✓ บันทึกเพิ่มเข้ารายการ
+        </button>
+        <button onclick="closeNewItemModal()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold px-4 py-2.5 rounded-xl text-xs transition">
+          ยกเลิก
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Alert Modal (แจ้งเตือนสินค้าค้างนับ / สินค้าห้ามผ่านกรณีไม่มีราคาขาย) -->
+  <div id="customAlertModal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-lg w-full p-5 text-left border border-slate-200 transform transition-all">
+      <div class="flex items-center gap-2.5 mb-2.5">
+        <div id="customAlertIcon" class="w-9 h-9 rounded-2xl bg-amber-100 flex items-center justify-center text-amber-600 text-lg">⚠️</div>
+        <div>
+          <h3 id="customAlertTitle" class="font-bold text-slate-900 text-sm sm:text-base">แจ้งเตือนระบบ</h3>
+          <p id="customAlertSubheader" class="text-[11px] text-slate-500">กรุณาตรวจสอบรายละเอียดด้านล่าง</p>
+        </div>
+      </div>
+
+      <p id="customAlertSubtitle" class="text-xs text-slate-600 mb-2 font-medium"></p>
+      <div id="customAlertList" class="max-h-48 overflow-y-auto bg-slate-50 border border-slate-200 rounded-2xl p-2.5 mb-3 space-y-1 text-xs text-slate-700 divide-y divide-slate-200/60"></div>
+
+      <div id="customAlertTip" class="bg-amber-50 border border-amber-200 rounded-xl p-2 mb-3 text-[11px] text-amber-900">
+        💡 หากสินค้าไม่มีอยู่จริงบนรถ ให้กรอกเลข <strong>"0"</strong> ในช่องนับจริง
+      </div>
+
+      <button id="customAlertBtn" onclick="closeCustomAlert()" class="w-full bg-orange-600 hover:bg-orange-700 active:scale-[0.99] text-white font-bold py-2.5 rounded-xl text-xs sm:text-sm uppercase tracking-wider shadow-md transition">
+        รับทราบและดำเนินการต่อ
+      </button>
+    </div>
+  </div>
+
+  <!-- Error Detail Modal -->
+  <div id="errorDetailModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-lg w-full p-5 text-left border border-rose-200">
+      <div class="flex items-center gap-2.5 mb-2.5">
+        <div class="w-9 h-9 rounded-2xl bg-rose-100 flex items-center justify-center text-rose-600 text-lg">❌</div>
+        <div>
+          <h3 class="font-bold text-rose-900 text-base">บันทึกข้อมูลไม่สำเร็จ</h3>
+          <p class="text-xs text-rose-500">พบข้อผิดพลาดจากระบบ</p>
+        </div>
+      </div>
+      <div class="bg-rose-50 border border-rose-200 rounded-2xl p-3 mb-3 text-xs font-mono text-rose-800 break-words whitespace-pre-wrap max-h-40 overflow-y-auto" id="errorDetailText"></div>
+      <button onclick="document.getElementById('errorDetailModal').classList.add('hidden')" class="w-full bg-rose-600 hover:bg-rose-700 text-white font-bold py-2 rounded-xl text-xs sm:text-sm transition">
+        ปิดหน้าต่าง
+      </button>
+    </div>
+  </div>
+
+  <!-- 3. หน้าพิมพ์รายงาน A4 แนวนอน (แยกช่องก่อน VAT, VAT, รวม VAT) -->
+  <div id="printReportView" class="hidden w-full bg-white text-slate-900 p-4 sm:p-6 rounded-2xl border border-slate-300 shadow-xl">
+    <div class="w-full border-b-2 border-orange-500 pb-2 mb-2 flex justify-between items-start">
+      <div>
+        <h1 class="text-lg font-black uppercase text-slate-900 tracking-wider leading-tight">Winsome Green Co., Ltd.</h1>
+        <h2 class="text-sm font-bold text-slate-700 leading-tight">ใบรายงานผลการตรวจนับสต๊อกและสรุปมูลค่า (แยกยอดก่อน VAT, VAT, รวม VAT)</h2>
+        <p class="text-[10px] text-orange-600 font-semibold uppercase">Internal Warehouse & Sales Van Audit Report (Detailed VAT Breakdown)</p>
+      </div>
+      <div class="text-right text-[11px] leading-tight shrink-0">
+        <div><strong>รอบวันที่ตรวจนับ:</strong> <span id="rptDate">-</span></div>
+        <div><strong>วันที่-เวลาที่พิมพ์:</strong> <span id="rptPrintTime" class="font-bold text-slate-800">-</span></div>
+        <div><strong>ทะเบียนรถ/คลัง:</strong> <span id="rptVan" class="font-bold text-orange-600 text-sm">-</span></div>
+      </div>
+    </div>
+
+    <!-- แถบเตือนสีแดงกรณีพบสินค้าไม่มีราคาขาย -->
+    <div id="rptZeroPriceAlert" class="hidden mb-3 bg-rose-600 text-white rounded-xl p-2.5 sm:p-3 flex items-center justify-between shadow-md no-print">
+      <div class="flex items-center gap-2 text-xs sm:text-sm font-bold">
+        <span class="text-base sm:text-lg">🚨</span>
+        <span id="rptZeroPriceAlertText">
+          พบสินค้ารหัส 31, 32, 34 ไม่มีราคาขาย (<span id="rptZeroPriceCount" class="font-black text-amber-200">0 รายการ</span>) — ระบบล็อกห้ามสั่งพิมพ์รายงาน
+        </span>
+      </div>
+      <button onclick="document.getElementById('rptZeroPriceAlert').classList.add('hidden')" class="text-white hover:text-rose-200 text-xs font-bold px-2 py-0.5 rounded-lg border border-white/30">
+        ✕ ซ่อนเตือน
+      </button>
+    </div>
+
+    <!-- แถบการ์ดสรุปยอดเงิน 3 ช่องหลัก (แยกก่อน VAT และรวม VAT) -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-2.5 text-center">
+      <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-left">
+        <div class="text-[10px] font-bold text-slate-500 uppercase truncate">สต๊อกระบบรวม</div>
+        <div id="rptSumSysVal" class="text-base sm:text-lg font-black text-slate-800 mono-num mt-0.5 truncate">0.00 ฿</div>
+        <div class="text-[9px] text-slate-500 flex justify-between mt-1 pt-1 border-t border-slate-200">
+          <span>ก่อน VAT: <span id="rptSumSysNetVal" class="font-bold mono-num">0.00 ฿</span></span>
+          <span>VAT: <span id="rptSumSysVatVal" class="font-bold mono-num text-orange-600">0.00 ฿</span></span>
+        </div>
+        <div id="rptSumSysQty" class="text-[9px] text-slate-400 font-semibold mono-num truncate mt-0.5">รวม: 0 หน่วย</div>
+      </div>
+
+      <div class="bg-orange-50/70 border border-orange-200 rounded-xl p-2.5 text-left">
+        <div class="text-[10px] font-bold text-orange-700 uppercase truncate">นับได้จริงรวม</div>
+        <div id="rptSumActVal" class="text-base sm:text-lg font-black text-orange-600 mono-num mt-0.5 truncate">0.00 ฿</div>
+        <div class="text-[9px] text-orange-800 flex justify-between mt-1 pt-1 border-t border-orange-200">
+          <span>ก่อน VAT: <span id="rptSumActNetVal" class="font-bold mono-num">0.00 ฿</span></span>
+          <span>VAT: <span id="rptSumActVatVal" class="font-bold mono-num text-orange-700">0.00 ฿</span></span>
+        </div>
+        <div id="rptSumActQty" class="text-[9px] text-orange-700 font-semibold mono-num truncate mt-0.5">นับ: 0 หน่วย</div>
+      </div>
+
+      <div id="rptDiffCard" class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-left">
+        <div class="text-[10px] font-bold text-slate-500 uppercase truncate">ผลต่างสุทธิ (Diff)</div>
+        <div id="rptSumDiffVal" class="text-base sm:text-lg font-black text-slate-700 mono-num mt-0.5 truncate">0.00 ฿</div>
+        <div class="text-[9px] text-slate-600 flex justify-between mt-1 pt-1 border-t border-slate-200">
+          <span>ก่อน VAT: <span id="rptSumDiffNetVal" class="font-bold mono-num">0.00 ฿</span></span>
+          <span>VAT: <span id="rptSumDiffVatVal" class="font-bold mono-num">0.00 ฿</span></span>
+        </div>
+        <div id="rptSumDiffQty" class="text-[9px] text-slate-600 font-semibold mono-num truncate mt-0.5">ต่าง: 0 หน่วย</div>
+      </div>
+    </div>
+
+    <div class="mb-3 border border-slate-300 rounded p-2 bg-slate-50">
+      <div class="text-[10px] font-bold text-slate-800 mb-1 uppercase flex justify-between">
+        <span>📊 สรุปผลต่างสุทธิแยกตามกลุ่มสินค้าและราคาขาย (ใช้สรุปยอดออกบิล/ชำระเงิน):</span>
+        <span class="text-[9px] text-slate-500 font-normal">สีแดง (-) = ขาดทุน/ต้องเปิดบิลเก็บเงิน | สีเขียว (+) = สินค้าเกิน | สีเทา/ดำ = ยอดพอดี</span>
+      </div>
+      <div id="rptCategorySummary" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2 text-[9px]"></div>
+    </div>
+
+    <!-- ตารางพิมพ์แยกคอลัมน์ VAT ละเอียด -->
+    <table class="print-table w-full border border-slate-300 text-[9px] mb-3 border-collapse">
+      <thead class="bg-slate-100 font-bold uppercase">
+        <tr class="border-b border-slate-300 text-slate-800">
+          <th class="p-1 border-r border-slate-300 text-center w-6" rowspan="2">#</th>
+          <th class="p-1 border-r border-slate-300 text-left min-w-[170px]" rowspan="2">รหัส / ชื่อสินค้า</th>
+          <th class="p-1 border-r border-slate-300 text-center w-10" rowspan="2">หน่วย</th>
+          <th class="p-1 border-r border-slate-300 text-right w-14" rowspan="2">ก่อน VAT</th>
+          <th class="p-1 border-r border-slate-300 text-center w-8" rowspan="2">VAT</th>
+          <th class="p-1 border-r border-slate-300 text-right w-14" rowspan="2">รวม VAT</th>
+          <th class="p-1 border-r border-slate-300 text-center" colspan="2">ยอดระบบ</th>
+          <th class="p-1 border-r border-slate-300 text-center" colspan="2">นับได้จริง</th>
+          <th class="p-1 border-r border-slate-300 text-center" colspan="2">ผลต่าง</th>
+          <th class="p-1 border-r border-slate-300 text-right w-16" rowspan="2">มูลค่าระบบ</th>
+          <th class="p-1 border-r border-slate-300 text-right w-16" rowspan="2">มูลค่านับจริง</th>
+          <th class="p-1 border-r border-slate-300 text-right w-16" rowspan="2">มูลค่าต่าง</th>
+          <th class="p-1 text-left w-14" rowspan="2">หมายเหตุ</th>
+        </tr>
+        <tr class="border-b border-slate-300 text-slate-700 bg-slate-50 text-[8px]">
+          <th class="p-0.5 border-r border-slate-300 text-center w-8">กล่อง</th>
+          <th class="p-0.5 border-r border-slate-300 text-center w-8">เศษ</th>
+          <th class="p-0.5 border-r border-slate-300 text-center w-8">กล่อง</th>
+          <th class="p-0.5 border-r border-slate-300 text-center w-8">เศษ</th>
+          <th class="p-0.5 border-r border-slate-300 text-center w-8">กล่อง</th>
+          <th class="p-0.5 border-r border-slate-300 text-center w-8">เศษ</th>
+        </tr>
+      </thead>
+      <tbody id="rptTableBody"></tbody>
+      <tfoot id="rptTableFoot" class="bg-orange-50/50 font-bold border-t-2 border-slate-800"></tfoot>
+    </table>
+
+    <div class="sign-section grid grid-cols-5 gap-2 border-t border-slate-300 pt-4 text-[9px] text-center">
+      <div>
+        <div class="h-8 border-b border-dashed border-slate-400 mb-1"></div>
+        <div class="font-bold text-slate-900">ผู้ถูกตรวจสอบ</div>
+        <div class="text-slate-500">(พนักงานประจำรถขาย)</div>
+      </div>
+      <div>
+        <div class="h-8 border-b border-dashed border-slate-400 mb-1"></div>
+        <div class="font-bold text-slate-900">ผู้นับสต๊อก</div>
+        <div id="rptSignAuditor" class="text-slate-600 font-medium">(-ชื่อผู้นับ-)</div>
+      </div>
+      <div>
+        <div class="h-8 border-b border-dashed border-slate-400 mb-1"></div>
+        <div class="font-bold text-slate-900">ผู้จัดการสาขา</div>
+        <div class="text-slate-500">(ผู้รับรอง)</div>
+      </div>
+      <div>
+        <div class="h-8 border-b border-dashed border-slate-400 mb-1"></div>
+        <div class="font-bold text-slate-900">ผู้จัดการฝ่ายขาย</div>
+        <div class="text-slate-500">(ผู้อนุมัติ)</div>
+      </div>
+      <div>
+        <div class="h-8 border-b border-dashed border-slate-400 mb-1"></div>
+        <div class="font-bold text-slate-900">ฝ่ายบัญชีสต๊อก</div>
+        <div class="text-slate-500">(ผู้ตรวจสอบ)</div>
+      </div>
+    </div>
+
+    <div class="mt-4 pt-2 border-t border-slate-200 flex justify-between text-[8px] text-slate-400">
+      <div>Report Generated via Stock Audit System</div>
+      <div>Powered by [PromptOps] Thep</div>
+    </div>
+
+    <div class="mt-6 text-center space-x-3 no-print">
+      <button id="rptPrintBtn" onclick="handlePrintReport('rptPrintTime')" class="bg-orange-600 hover:bg-orange-700 text-white font-bold py-2.5 px-6 rounded-xl text-xs tracking-wider uppercase shadow-md transition">
+        🖨 สั่งพิมพ์ / บันทึกเป็น PDF
+      </button>
+      <button onclick="backToApp()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold py-2.5 px-5 rounded-xl text-xs border border-slate-200 transition">
+        🔙 ย้อนกลับหน้าหลัก
+      </button>
+    </div>
+  </div>
+
+  <!-- 4. หน้าพิมพ์ใบตรวจนับเปล่า A4 แนวนอน -->
+  <div id="printBlankSheetView" class="hidden w-full bg-white text-slate-900 p-4 sm:p-6 rounded-2xl border border-slate-300 shadow-xl">
+    <div class="w-full border-b-2 border-slate-800 pb-2 mb-2 flex justify-between items-start">
+      <div>
+        <h1 class="text-lg font-black uppercase text-slate-900 tracking-wider leading-tight">Winsome Green Co., Ltd.</h1>
+        <h2 class="text-sm font-bold text-slate-700 leading-tight">ใบบันทึกผลการตรวจนับสต๊อกจริง (Physical Count Sheet)</h2>
+        <p class="text-[10px] text-slate-500 font-semibold uppercase">Warehouse & Sales Van On-Site Audit Form</p>
+      </div>
+      <div class="text-right text-[11px] leading-tight shrink-0">
+        <div><strong>วันที่ออกเอกสาร:</strong> <span id="blankSheetDate">-</span></div>
+        <div><strong>วันที่-เวลาพิมพ์:</strong> <span id="blankSheetPrintTime" class="font-bold text-slate-800">-</span></div>
+        <div><strong>ทะเบียนรถ/คลัง:</strong> <span id="blankSheetVan" class="font-bold text-slate-900 text-sm">-</span></div>
+      </div>
+    </div>
+
+    <table class="print-table w-full border border-slate-400 text-[10px] mb-3 border-collapse">
+      <thead class="bg-slate-100 font-bold uppercase">
+        <tr class="border-b border-slate-400 text-slate-800">
+          <th class="p-1 border-r border-slate-400 text-center w-8" rowspan="2">#</th>
+          <th class="p-1 border-r border-slate-400 text-left min-w-[220px]" rowspan="2">รหัส / ชื่อสินค้า</th>
+          <th class="p-1 border-r border-slate-400 text-center w-14" rowspan="2">หน่วย</th>
+          <th class="p-1 border-r border-slate-400 text-center" colspan="2" id="blankSysColHeader">ยอดระบบ (Snapshot)</th>
+          <th class="p-1 border-r border-slate-400 text-center" colspan="2">ยอดตรวจนับจริง (หน้างาน)</th>
+          <th class="p-1 text-left w-32" rowspan="2">สภาพสินค้า / หมายเหตุ</th>
+        </tr>
+        <tr class="border-b border-slate-400 text-slate-700 bg-slate-50 text-[9px]">
+          <th class="p-0.5 border-r border-slate-400 text-center w-14" id="blankSysCol1">กล่อง/EA</th>
+          <th class="p-0.5 border-r border-slate-400 text-center w-14" id="blankSysCol2">เศษ</th>
+          <th class="p-0.5 border-r border-slate-400 text-center w-16 bg-white font-black text-slate-900">กล่อง / EA</th>
+          <th class="p-0.5 border-r border-slate-400 text-center w-16 bg-white font-black text-slate-900">เศษชิ้น</th>
+        </tr>
+      </thead>
+      <tbody id="blankTableBody"></tbody>
+    </table>
+
+    <div class="sign-section grid grid-cols-4 gap-4 border-t border-slate-300 pt-4 text-[9px] text-center">
+      <div>
+        <div class="h-10 border-b border-dashed border-slate-400 mb-1"></div>
+        <div class="font-bold text-slate-900">ผู้ตรวจนับ (Auditor)</div>
+        <div class="text-slate-500">(ลงลายมือชื่อตัวบรรจง)</div>
+      </div>
+      <div>
+        <div class="h-10 border-b border-dashed border-slate-400 mb-1"></div>
+        <div class="font-bold text-slate-900">พนักงานประจำรถ / คลัง (Auditee)</div>
+        <div class="text-slate-500">(ผู้ร่วมตรวจสอบสต๊อก)</div>
+      </div>
+      <div>
+        <div class="h-10 border-b border-dashed border-slate-400 mb-1"></div>
+        <div class="font-bold text-slate-900">ผู้จัดการสาขา (Manager)</div>
+        <div class="text-slate-500">(พยานรับรองการตรวจนับ)</div>
+      </div>
+      <div>
+        <div class="h-10 border-b border-dashed border-slate-400 mb-1"></div>
+        <div class="font-bold text-slate-900">ฝ่ายบัญชีสต๊อก (Stock Controller)</div>
+        <div class="text-slate-500">(ผู้รับมอบเอกสาร)</div>
+      </div>
+    </div>
+
+    <div class="mt-4 pt-2 border-t border-slate-200 flex justify-between text-[8px] text-slate-400">
+      <div>Physical Stock Count Audit Sheet</div>
+      <div>Powered by [PromptOps] Thep</div>
+    </div>
+
+    <div class="mt-6 text-center space-x-3 no-print">
+      <button onclick="handlePrintReport('blankSheetPrintTime')" class="bg-slate-900 hover:bg-black text-white font-bold py-2.5 px-6 rounded-xl text-xs tracking-wider uppercase shadow-md transition">
+        🖨️ สั่งพิมพ์ใบตรวจนับเปล่า
+      </button>
+      <button onclick="backToApp()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold py-2.5 px-5 rounded-xl text-xs border border-slate-200 transition">
+        🔙 ย้อนกลับหน้าหลัก
+      </button>
+    </div>
+  </div>
+
+  <script>
     // ==========================================
     // ⚙️ CONFIGURATION & STATE
     // ==========================================
@@ -1840,6 +2764,8 @@
     }
 
     function promptBlankSheetOptions(loc) {
+      const showSys = confirm("💡 คุณต้องการแสดงตัวเลข 'ยอดสต๊อกระบบ'
+    function promptBlankSheetOptions(loc) {
       const showSys = confirm("💡 คุณต้องการแสดงตัวเลข 'ยอดสต๊อกระบบ' ในใบตรวจนับหรือไม่?\n\n- กด [OK / ตกลง] = แสดงยอดระบบให้ตรวจเทียบ\n- กด [Cancel / ยกเลิก] = ซ่อนยอดระบบ (Blind Audit)");
       renderBlankSheetView(loc, showSys);
     }
@@ -2140,7 +3066,7 @@
       const diffUnits = totalActUnits - totalSysUnits;
       document.getElementById("rptSumDiffQty").innerText = `ต่าง: ${diffUnits > 0 ? '+' : ''}${diffUnits.toLocaleString()} หน่วย`;
 
-      document.getElementById("rptSumDiffVal").innerText = (totalDiffGross > 0 ? "+" : "") + totalDiffGross.toLocaleString(undefined, {minimumFractionDigits: 2}) + " ฿";
+      document.getElementById("rptDiffVal").innerText = (totalDiffGross > 0 ? "+" : "") + totalDiffGross.toLocaleString(undefined, {minimumFractionDigits: 2}) + " ฿";
       document.getElementById("rptSumDiffNetVal").innerText = (totalDiffNet > 0 ? "+" : "") + totalDiffNet.toLocaleString(undefined, {minimumFractionDigits: 2}) + " ฿";
       document.getElementById("rptSumDiffVatVal").innerText = (totalDiffVat > 0 ? "+" : "") + totalDiffVat.toLocaleString(undefined, {minimumFractionDigits: 2}) + " ฿";
 
@@ -2204,7 +3130,7 @@
               </div>
               <div class="text-right">
                 <span class="mono-num font-black text-xs block">${isZero ? '0.00 ฿' : (val > 0.01 ? '+' : '') + val.toLocaleString(undefined, {minimumFractionDigits: 2}) + ' ฿'}</span>
-                <span class="text-[8px] opacity-75 block">ก่อน VAT: ${grpData.diffNet.toFixed(2)} ฿</span>
+                <span class="text-[8px] opacity-75 block">ก่อน: ${grpData.diffNet.toFixed(2)} ฿</span>
               </div>
             </div>
           `;

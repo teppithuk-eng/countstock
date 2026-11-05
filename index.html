@@ -155,14 +155,14 @@
     <div id="criticalThresholdAlert" class="hidden mb-3 bg-rose-600 text-white rounded-2xl p-2.5 sm:p-3 flex items-center justify-between shadow-md animate-pulse">
       <div class="flex items-center gap-2 text-xs sm:text-sm font-bold">
         <span class="text-lg">🚨</span>
-        <span>แจ้งเตือนสต๊อกขาดทุนสูงผิดปกติ: ผลต่างติดลบเกินกำหนด (<span id="criticalDiffText" class="underline font-black">0.00 ฿</span>)</span>
+        <span>แจ้งเตือนสต๊อกขาดทุนสูงผิดปกติ: ผลต่างติดลบเกินกำหนด (<span id="criticalDiffText" class="underline font-black">0.00 ฿</span> รวม VAT)</span>
       </div>
     </div>
 
     <!-- แถบแจ้งเตือนโหมดแก้ไขย้อนหลัง -->
     <div id="editModeAlert" class="hidden mb-3 bg-sky-50 border border-sky-300 rounded-2xl p-2.5 sm:p-3 flex items-center justify-between">
       <div class="flex items-center gap-2 text-sky-800 text-[11px] sm:text-xs font-bold">
-        <span class="text-base">✏️️</span>
+        <span class="text-base">✏</span>
         <span>โหมดแก้ไขย้อนหลัง: รอบ <span id="editModeDateText" class="text-sky-950 font-black underline"></span> คลัง <span id="editModeLocText" class="text-sky-950 font-black underline"></span></span>
       </div>
       <button onclick="cancelEditMode()" class="text-[10px] sm:text-xs bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 px-2 py-1 rounded-xl font-bold transition">
@@ -211,7 +211,7 @@
         <div class="flex items-center justify-between mb-2 border-b border-amber-200/80 pb-1.5">
           <div class="flex items-center gap-1.5">
             <span class="text-base">📋</span>
-            <span class="text-xs font-bold text-amber-950 uppercase">สรุปยอดระบบที่มีก่อนตรวจนับ (Baseline Snapshot)</span>
+            <span class="text-xs font-bold text-amber-950 uppercase">สรุปยอดระบบที่มีก่อนตรวจนับ (Baseline Snapshot - รวม VAT)</span>
           </div>
           <span id="bannerLocText" class="text-[11px] font-black text-orange-700 bg-white px-2 py-0.5 rounded-lg border border-orange-200 shadow-xs"></span>
         </div>
@@ -225,7 +225,7 @@
             <div id="bannerTotalQty" class="text-sm sm:text-lg font-black text-slate-800 mono-num mt-0.5">0 หน่วย</div>
           </div>
           <div class="bg-white border border-amber-200 rounded-xl p-2.5">
-            <div class="text-[10px] text-slate-500 font-bold uppercase">มูลค่าสต๊อกระบบรวม</div>
+            <div class="text-[10px] text-slate-500 font-bold uppercase">มูลค่าสต๊อกระบบรวม (Inc. VAT)</div>
             <div id="bannerTotalVal" class="text-sm sm:text-lg font-black text-orange-600 mono-num mt-0.5">0.00 ฿</div>
           </div>
         </div>
@@ -258,20 +258,20 @@
           </div>
         </div>
 
-        <!-- การ์ดยอดสรุปหลัก 3 ช่อง -->
+        <!-- การ์ดยอดสรุปหลัก 3 ช่อง (รวม VAT) -->
         <div class="grid grid-cols-3 gap-1.5 sm:gap-2 mb-2.5 text-center">
           <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-left">
-            <div class="text-[9px] sm:text-[10px] font-bold text-slate-500 uppercase truncate">สต๊อกระบบ</div>
+            <div class="text-[9px] sm:text-[10px] font-bold text-slate-500 uppercase truncate">สต๊อกระบบ (รวม VAT)</div>
             <div id="sumSysVal" class="text-xs sm:text-base font-black text-slate-800 mono-num mt-0.5 truncate">0.00 ฿</div>
             <div id="sumSysQty" class="text-[10px] sm:text-xs text-slate-500 font-semibold mono-num truncate">รวม: 0 หน่วย</div>
           </div>
           <div class="bg-orange-50/70 border border-orange-200 rounded-xl p-2.5 text-left">
-            <div class="text-[9px] sm:text-[10px] font-bold text-orange-700 uppercase truncate">นับได้จริง</div>
+            <div class="text-[9px] sm:text-[10px] font-bold text-orange-700 uppercase truncate">นับได้จริง (รวม VAT)</div>
             <div id="sumActVal" class="text-xs sm:text-base font-black text-orange-600 mono-num mt-0.5 truncate">0.00 ฿</div>
             <div id="sumActQty" class="text-[10px] sm:text-xs text-orange-700 font-semibold mono-num truncate">นับ: 0 หน่วย</div>
           </div>
           <div id="diffCard" class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-left">
-            <div class="text-[9px] sm:text-[10px] font-bold text-slate-500 uppercase truncate">ผลต่าง (Diff)</div>
+            <div class="text-[9px] sm:text-[10px] font-bold text-slate-500 uppercase truncate">ผลต่าง (Diff รวม VAT)</div>
             <div id="sumDiffVal" class="text-xs sm:text-base font-black text-slate-700 mono-num mt-0.5 truncate">0.00 ฿</div>
             <div id="sumDiffQty" class="text-[10px] sm:text-xs text-slate-600 font-semibold mono-num truncate">ต่าง: 0 หน่วย</div>
           </div>
@@ -281,7 +281,7 @@
         <div class="bg-white border border-slate-200 rounded-2xl mb-2.5 shadow-sm overflow-hidden">
           <div onclick="toggleCategoryAccordion()" class="bg-slate-50/80 p-2 sm:p-2.5 flex justify-between items-center cursor-pointer hover:bg-slate-100 transition">
             <div class="text-[11px] sm:text-xs font-bold text-slate-700 flex items-center gap-1.5">
-              <span>📊 สรุปผลต่างรายกลุ่ม (ยอดเงิน & ชิ้นสลับ)</span>
+              <span>📊 สรุปผลต่างรายกลุ่มและราคาขาย (ยอดเงินรวม VAT & ชิ้นสลับ)</span>
               <span id="catSummaryBadge" class="text-[9px] bg-slate-200 text-slate-600 px-1.5 py-0.5 rounded font-bold">พับอยู่</span>
             </div>
             <span id="accordionArrow" class="text-xs text-slate-500 font-bold transition-transform transform">▼</span>
@@ -329,11 +329,11 @@
             <thead class="sticky top-0 bg-slate-100/95 backdrop-blur-sm border-b border-slate-200 text-slate-600 font-bold z-10">
               <tr>
                 <th class="p-2">สินค้า</th>
-                <th class="p-1.5 text-right">ราคา</th>
+                <th class="p-1.5 text-right whitespace-nowrap">ราคาขาย (รวม VAT)</th>
                 <th class="p-1.5 text-center whitespace-nowrap">ระบบ</th>
                 <th class="p-1.5 text-center min-w-[190px] whitespace-nowrap">นับจริง (คีย์ / ลัด)</th>
                 <th class="p-1.5 text-center min-w-[70px] whitespace-nowrap">ต่าง</th>
-                <th class="p-1.5 text-right min-w-[75px] whitespace-nowrap">มูลค่าต่าง</th>
+                <th class="p-1.5 text-right min-w-[85px] whitespace-nowrap">มูลค่าต่าง (รวม VAT)</th>
                 <th class="p-1.5">หมายเหตุ</th>
                 <th class="p-1.5 text-center w-12">จัดการ</th>
               </tr>
@@ -353,7 +353,7 @@
             <div class="mb-3">
               <div id="focusItemCode" class="text-base font-black text-slate-900 tracking-wider">3101XX</div>
               <div id="focusItemName" class="text-xs text-slate-600 font-medium">ชื่อสินค้า</div>
-              <div id="focusItemPrice" class="text-[11px] text-slate-400 mt-0.5">ราคา 0.00 ฿ / หน่วย</div>
+              <div id="focusItemPrice" class="text-[11px] text-slate-400 mt-0.5">ราคา 0.00 ฿ / หน่วย (รวม VAT)</div>
             </div>
 
             <div class="bg-slate-50 border border-slate-200 rounded-2xl p-2.5 mb-3 flex justify-around items-center">
@@ -645,26 +645,26 @@
     </div>
   </div>
 
-  <!-- Custom Alert Modal -->
+  <!-- Custom Alert Modal (สำหรับยอดค้างนับ หรือสินค้าไม่มีราคาขาย) -->
   <div id="customAlertModal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
     <div class="bg-white rounded-3xl shadow-2xl max-w-lg w-full p-5 text-left border border-slate-200 transform transition-all">
       <div class="flex items-center gap-2.5 mb-2.5">
         <div class="w-9 h-9 rounded-2xl bg-amber-100 flex items-center justify-center text-amber-600 text-lg">⚠️</div>
         <div>
           <h3 id="customAlertTitle" class="font-bold text-slate-900 text-sm sm:text-base">แจ้งเตือนสินค้ายังไม่ได้ลงยอดนับ</h3>
-          <p class="text-[11px] text-slate-500">กรุณาตรวจสอบและกรอกยอดนับจริงให้ครบถ้วน</p>
+          <p id="customAlertSubheader" class="text-[11px] text-slate-500">กรุณาตรวจสอบและกรอกยอดนับจริงให้ครบถ้วน</p>
         </div>
       </div>
 
       <p id="customAlertSubtitle" class="text-xs text-slate-600 mb-2 font-medium"></p>
       <div id="customAlertList" class="max-h-48 overflow-y-auto bg-slate-50 border border-slate-200 rounded-2xl p-2.5 mb-3 space-y-1 text-xs text-slate-700 divide-y divide-slate-200/60"></div>
 
-      <div class="bg-amber-50 border border-amber-200 rounded-xl p-2 mb-3 text-[11px] text-amber-900">
+      <div id="customAlertTip" class="bg-amber-50 border border-amber-200 rounded-xl p-2 mb-3 text-[11px] text-amber-900">
         💡 หากสินค้าไม่มีอยู่จริงบนรถ ให้กรอกเลข <strong>"0"</strong> ในช่องนับจริง
       </div>
 
       <button onclick="closeCustomAlert()" class="w-full bg-orange-600 hover:bg-orange-700 active:scale-[0.99] text-white font-bold py-2.5 rounded-xl text-xs sm:text-sm uppercase tracking-wider shadow-md transition">
-        รับทราบและกลับไปกรอกยอด
+        รับทราบและดำเนินการต่อ
       </button>
     </div>
   </div>
@@ -691,8 +691,8 @@
     <div class="w-full border-b-2 border-orange-500 pb-2 mb-2 flex justify-between items-start">
       <div>
         <h1 class="text-lg font-black uppercase text-slate-900 tracking-wider leading-tight">Winsome Green Co., Ltd.</h1>
-        <h2 class="text-sm font-bold text-slate-700 leading-tight">ใบรายงานผลการตรวจนับสต๊อกและสรุปมูลค่า (แยกกล่อง/เศษชิ้น)</h2>
-        <p class="text-[10px] text-orange-600 font-semibold uppercase">Internal Warehouse & Sales Van Audit Report</p>
+        <h2 class="text-sm font-bold text-slate-700 leading-tight">ใบรายงานผลการตรวจนับสต๊อกและสรุปมูลค่า (แยกกล่อง/เศษชิ้น - รวมภาษีมูลค่าเพิ่ม)</h2>
+        <p class="text-[10px] text-orange-600 font-semibold uppercase">Internal Warehouse & Sales Van Audit Report (Gross Amount - Inc. VAT)</p>
       </div>
       <div class="text-right text-[11px] leading-tight shrink-0">
         <div><strong>รอบวันที่ตรวจนับ:</strong> <span id="rptDate">-</span></div>
@@ -701,20 +701,20 @@
       </div>
     </div>
 
-    <!-- แถบการ์ดสรุปยอดเงิน 3 ช่องหลัก -->
+    <!-- แถบการ์ดสรุปยอดเงิน 3 ช่องหลัก (รวม VAT) -->
     <div class="grid grid-cols-3 gap-1.5 sm:gap-2 mb-2.5 text-center">
       <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-left">
-        <div class="text-[9px] sm:text-[10px] font-bold text-slate-500 uppercase truncate">สต๊อกระบบ</div>
+        <div class="text-[9px] sm:text-[10px] font-bold text-slate-500 uppercase truncate">สต๊อกระบบ (รวม VAT)</div>
         <div id="rptSumSysVal" class="text-xs sm:text-base font-black text-slate-800 mono-num mt-0.5 truncate">0.00 ฿</div>
         <div id="rptSumSysQty" class="text-[10px] sm:text-xs text-slate-500 font-semibold mono-num truncate">รวม: 0 หน่วย</div>
       </div>
       <div class="bg-orange-50/70 border border-orange-200 rounded-xl p-2.5 text-left">
-        <div class="text-[9px] sm:text-[10px] font-bold text-orange-700 uppercase truncate">นับได้จริง</div>
+        <div class="text-[9px] sm:text-[10px] font-bold text-orange-700 uppercase truncate">นับได้จริง (รวม VAT)</div>
         <div id="rptSumActVal" class="text-xs sm:text-base font-black text-orange-600 mono-num mt-0.5 truncate">0.00 ฿</div>
         <div id="rptSumActQty" class="text-[10px] sm:text-xs text-orange-700 font-semibold mono-num truncate">นับ: 0 หน่วย</div>
       </div>
       <div id="rptDiffCard" class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-left">
-        <div class="text-[9px] sm:text-[10px] font-bold text-slate-500 uppercase truncate">ผลต่าง (Diff)</div>
+        <div class="text-[9px] sm:text-[10px] font-bold text-slate-500 uppercase truncate">ผลต่าง (Diff รวม VAT)</div>
         <div id="rptSumDiffVal" class="text-xs sm:text-base font-black text-slate-700 mono-num mt-0.5 truncate">0.00 ฿</div>
         <div id="rptSumDiffQty" class="text-[10px] sm:text-xs text-slate-600 font-semibold mono-num truncate">ต่าง: 0 หน่วย</div>
       </div>
@@ -722,7 +722,7 @@
 
     <div class="mb-3 border border-slate-300 rounded p-2 bg-slate-50">
       <div class="text-[10px] font-bold text-slate-800 mb-1 uppercase flex justify-between">
-        <span>📊 สรุปผลต่างจำนวนและมูลค่าสุทธิแยกตามกลุ่มสินค้า (ใช้สรุปยอดออกบิล/ชำระเงิน):</span>
+        <span>📊 สรุปผลต่างจำนวนและมูลค่าสุทธิแยกตามกลุ่มสินค้าและราคาขาย (รวม VAT - ใช้สรุปยอดออกบิล/ชำระเงิน):</span>
         <span class="text-[9px] text-slate-500 font-normal">สีแดง (-) = ขาดทุน/ต้องเปิดบิลเก็บเงิน | สีเขียว (+) = สินค้าเกิน | สีเทา/ดำ = ยอดพอดี</span>
       </div>
       <div id="rptCategorySummary" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2 text-[9px]"></div>
@@ -734,7 +734,7 @@
           <th class="p-1 border-r border-slate-300 text-center w-6" rowspan="2">#</th>
           <th class="p-1 border-r border-slate-300 text-left min-w-[200px]" rowspan="2">รหัส / ชื่อสินค้า</th>
           <th class="p-1 border-r border-slate-300 text-center w-12" rowspan="2">หน่วย</th>
-          <th class="p-1 border-r border-slate-300 text-right w-14" rowspan="2">ราคา</th>
+          <th class="p-1 border-r border-slate-300 text-right w-16" rowspan="2">ราคาขาย (Inc.VAT)</th>
           <th class="p-1 border-r border-slate-300 text-center" colspan="2">ยอดระบบ</th>
           <th class="p-1 border-r border-slate-300 text-center" colspan="2">นับได้จริง</th>
           <th class="p-1 border-r border-slate-300 text-center" colspan="2">ผลต่าง</th>
@@ -899,6 +899,23 @@
     let originalAuditDate = "";
 
     const SESSION_DURATION = 12 * 60 * 60 * 1000;
+
+    // ==========================================
+    // 💡 VAT CALCULATION ENGINE (คำนวณภาษีมูลค่าเพิ่ม)
+    // ==========================================
+    function getItemVatRate(itemCode) {
+      const code = String(itemCode || '').trim();
+      if (code.startsWith('320')) {
+        return 0.00; // สินค้าขึ้นต้นด้วย 320 ได้รับยกเว้น VAT (VAT 0%)
+      }
+      return 0.07; // รหัสอื่นๆ ทั้งหมดคิดอัตรา VAT 7%
+    }
+
+    function getItemPriceIncVat(item) {
+      const basePrice = Number(item.price) || 0;
+      const vatRate = getItemVatRate(item.itemCode);
+      return basePrice * (1 + vatRate);
+    }
 
     // ==========================================
     // 📳 HAPTIC FEEDBACK ENGINE (สั่นเตือนในมือ)
@@ -1273,6 +1290,20 @@
       return { box: box, pcs: pcs, totalPcs: (box * packSize) + pcs };
     }
 
+    // ==========================================
+    // 🔍 ตรวจสอบสินค้าที่ไม่มีราคาขาย
+    // ==========================================
+    function checkMissingPriceItems() {
+      const missingPriceItems = currentItems.filter(item => {
+        const p = Number(item.price);
+        return isNaN(p) || p <= 0;
+      });
+
+      if (missingPriceItems.length > 0) {
+        showCustomAlert(missingPriceItems, "MISSING_PRICE");
+      }
+    }
+
     async function fetchStock(callback) {
       const loc = document.getElementById("locSelect").value;
       if (!loc) return alert("กรุณาเลือก ทะเบียนรถ / คลังสาขา");
@@ -1294,6 +1325,8 @@
         if (currentCountMode === 'focus') renderFocusCard();
         
         checkDraftForSelectedLoc();
+        checkMissingPriceItems(); // ตรวจสอบสินค้าไม่มีราคาขายทันทีที่เริ่มใช้งาน
+
         if (callback) callback();
       } catch (err) {
         hideLoading();
@@ -1407,11 +1440,11 @@
       let bTotalVal = 0;
 
       currentItems.forEach(item => {
-        const price = Number(item.price) || 0;
+        const priceIncVat = getItemPriceIncVat(item);
         const rawStock = Number(item.sysStock) || 0;
 
         bTotalUnits += Math.round(rawStock);
-        bTotalVal += rawStock * price;
+        bTotalVal += rawStock * priceIncVat;
       });
 
       document.getElementById("bannerLocText").innerText = locationName;
@@ -1564,12 +1597,14 @@
       const packSize = Number(item.packSize) || 1;
       const isEA = packSize <= 1;
       const sysParsed = parseStockValue(item.sysStock, packSize);
+      const priceIncVat = getItemPriceIncVat(item);
+      const vatRate = getItemVatRate(item.itemCode);
 
       document.getElementById("focusIndexBadge").innerText = `รายการ ${currentFocusIndex + 1}/${filtered.length}`;
       document.getElementById("focusGroupBadge").innerText = item.itemGroup || "อื่นๆ";
       document.getElementById("focusItemCode").innerText = item.itemCode;
       document.getElementById("focusItemName").innerText = `${item.itemName} (${item.uom})`;
-      document.getElementById("focusItemPrice").innerText = `ราคา: ${(Number(item.price)||0).toLocaleString(undefined, {minimumFractionDigits:2})} ฿`;
+      document.getElementById("focusItemPrice").innerText = `ราคา: ${priceIncVat.toLocaleString(undefined, {minimumFractionDigits:2})} ฿ / หน่วย (รวม VAT ${vatRate > 0 ? '7%' : '0%'})`;
 
       if (!isEA) {
         document.getElementById("focusSysBox").innerText = `${sysParsed.box} กล่อง`;
@@ -1692,6 +1727,9 @@
       removeExtraItem(item.itemCode);
     }
 
+    // ==========================================
+    // 📋 RENDER TABLE: จัดการตารางและแยกกลุ่มเมื่อราคาต่างกัน
+    // ==========================================
     function renderTable() {
       const tbody = document.getElementById("stockTableBody");
       tbody.innerHTML = "";
@@ -1700,7 +1738,7 @@
       const selectedStatus = document.getElementById("statusFilterSelect") ? document.getElementById("statusFilterSelect").value : "ALL";
       const searchText = document.getElementById("searchInput") ? document.getElementById("searchInput").value.trim().toLowerCase() : "";
 
-      let lastGroup = null;
+      let lastGroupKey = null;
       let visibleCount = 0;
       let totalUncounted = 0;
 
@@ -1714,7 +1752,8 @@
 
       currentItems.forEach((item, index) => {
         const packSize = Number(item.packSize) || 1;
-        const price = Number(item.price) || 0;
+        const priceIncVat = getItemPriceIncVat(item);
+        const vatRate = getItemVatRate(item.itemCode);
         const isEA = packSize <= 1;
 
         const isCounted = (item.actBox !== undefined && item.actBox !== "") || (item.actPcs !== undefined && item.actPcs !== "");
@@ -1731,12 +1770,14 @@
 
         visibleCount++;
 
-        if (item.itemGroup !== lastGroup) {
-          lastGroup = item.itemGroup;
+        // แยกกลุ่มตามทั้งชื่อกลุ่มและราคาขาย (รวม VAT)
+        const groupKey = `${item.itemGroup || 'อื่นๆ'}__P${priceIncVat.toFixed(2)}`;
+        if (groupKey !== lastGroupKey) {
+          lastGroupKey = groupKey;
           tbody.innerHTML += `
             <tr class="bg-orange-50/60 border-y border-orange-100">
               <td colspan="8" class="px-2.5 py-1.5 font-bold text-orange-800 text-[11px] sm:text-xs">
-                🏷️ กลุ่มสินค้า: ${lastGroup}
+                🏷️ กลุ่มสินค้า: ${item.itemGroup || 'อื่นๆ'} <span class="ml-2 font-mono text-[10px] bg-white px-2 py-0.5 rounded border border-orange-200 text-orange-700">ราคาขาย: ${priceIncVat.toLocaleString(undefined, {minimumFractionDigits: 2})} ฿ (VAT ${vatRate > 0 ? '7%' : '0%'})</span>
               </td>
             </tr>
           `;
@@ -1753,10 +1794,11 @@
               <div class="flex items-center gap-1.5">
                 ${!isCounted ? '<span class="inline-block w-2 h-2 rounded-full bg-rose-500 shrink-0" title="ยังไม่ได้นับ"></span>' : '<span class="inline-block w-2 h-2 rounded-full bg-emerald-500 shrink-0" title="นับแล้ว"></span>'}
                 <span class="font-bold text-slate-900 tracking-wide text-xs">${item.itemCode}</span>
+                <span class="text-[9px] px-1 py-0.2 rounded font-mono ${vatRate === 0 ? 'bg-emerald-100 text-emerald-800 font-bold' : 'bg-slate-100 text-slate-600'}">V${vatRate * 100}%</span>
               </div>
               <div class="text-[11px] text-slate-500">${item.itemName} <span class="text-orange-600 font-semibold">(${item.uom})</span></div>
             </td>
-            <td class="p-1.5 text-right text-slate-600 mono-num text-[11px] whitespace-nowrap">${price.toLocaleString(undefined, {minimumFractionDigits: 2})}</td>
+            <td class="p-1.5 text-right text-slate-700 font-bold mono-num text-[11px] whitespace-nowrap">${priceIncVat.toLocaleString(undefined, {minimumFractionDigits: 2})}</td>
             
             <td class="p-1.5 text-center text-slate-700 mono-num whitespace-nowrap">
               ${isEA ? `
@@ -1855,7 +1897,7 @@
       if (!item) return;
 
       const packSize = Number(item.packSize) || 1;
-      const price = Number(item.price) || 0;
+      const priceIncVat = getItemPriceIncVat(item);
       const isEA = packSize <= 1;
       const sysParsed = parseStockValue(item.sysStock, packSize);
 
@@ -1899,7 +1941,7 @@
       const diffDecimal = diffPcs / packSize;
       item.diffDecimal = diffDecimal;
 
-      const diffVal = diffDecimal * price;
+      const diffVal = diffDecimal * priceIncVat;
       const diffBoxPart = Math.trunc(diffPcs / packSize);
       const diffPcsPart = Math.abs(diffPcs % packSize);
 
@@ -1935,13 +1977,13 @@
 
       currentItems.forEach(item => {
         const packSize = Number(item.packSize) || 1;
-        const price = Number(item.price) || 0;
+        const priceIncVat = getItemPriceIncVat(item);
         const grp = item.itemGroup || "อื่นๆ";
         const isEA = packSize <= 1;
         const sysParsed = parseStockValue(item.sysStock, packSize);
         
         const rawSysStock = Number(item.sysStock) || 0;
-        totalSysVal += rawSysStock * price;
+        totalSysVal += rawSysStock * priceIncVat;
         totalSysUnits += Math.round(rawSysStock);
 
         const hasBox = item.actBox !== undefined && item.actBox !== "";
@@ -1954,16 +1996,18 @@
           const actDecimal = actTotalPcs / packSize;
           const diffPcs = actTotalPcs - sysParsed.totalPcs;
           const diffDecimal = diffPcs / packSize;
-          const diffVal = diffDecimal * price;
+          const diffVal = diffDecimal * priceIncVat;
 
-          totalActVal += actDecimal * price;
+          totalActVal += actDecimal * priceIncVat;
           totalDiffVal += diffVal;
           totalActUnits += Math.round(actDecimal);
 
-          const grpData = groupDiffMap.get(grp) || { diffVal: 0, diffPcs: 0, isEA: isEA, packSize: packSize };
+          // รวมผลต่างโดยแยกตามกลุ่มและราคาขาย (รวม VAT)
+          const groupKey = `${grp} (ราคา ${priceIncVat.toFixed(2)} ฿)`;
+          const grpData = groupDiffMap.get(groupKey) || { diffVal: 0, diffPcs: 0, isEA: isEA, packSize: packSize, groupName: grp, price: priceIncVat };
           grpData.diffVal += diffVal;
           grpData.diffPcs += diffPcs;
-          groupDiffMap.set(grp, grpData);
+          groupDiffMap.set(groupKey, grpData);
         }
       });
 
@@ -2017,7 +2061,7 @@
         if (groupDiffMap.size === 0) {
           catListDiv.innerHTML = '<div class="col-span-full text-slate-400 italic">ยังไม่มีรายการที่ลงยอดนับ</div>';
         } else {
-          groupDiffMap.forEach((grpData, grpName) => {
+          groupDiffMap.forEach((grpData, grpLabel) => {
             const val = grpData.diffVal;
             const diffPcs = grpData.diffPcs;
             const isZero = Math.abs(val) < 0.01;
@@ -2037,7 +2081,7 @@
             catListDiv.innerHTML += `
               <div class="border rounded-xl p-2 flex justify-between items-center ${color}">
                 <div class="truncate max-w-[140px]">
-                  <span class="font-bold text-[11px] block truncate">${grpName}</span>
+                  <span class="font-bold text-[11px] block truncate">${grpLabel}</span>
                   <span class="text-[10px] opacity-80 mono-num font-semibold">ต่าง: ${countText}</span>
                 </div>
                 <span class="mono-num font-black text-xs shrink-0">${isZero ? '0.00 ฿' : sign + val.toLocaleString(undefined, {minimumFractionDigits: 2}) + ' ฿'}</span>
@@ -2181,7 +2225,6 @@
       let foundInMaster = null;
       let masterItemCode = "";
 
-      // 2.1 ค้นหาตรง Key แบบ Trim / Case Insensitive
       for (const key in itemMasterCache) {
         const normalizedKey = String(key || "").trim().toUpperCase();
         if (normalizedKey === cleanCode) {
@@ -2191,7 +2234,6 @@
         }
       }
 
-      // 2.2 ถ้ายังไม่เจอ ให้ค้นหาฟิลด์ itemCode และ barcode ด้านใน Object
       if (!foundInMaster) {
         for (const key in itemMasterCache) {
           const item = itemMasterCache[key];
@@ -2322,7 +2364,6 @@
         isExtra: true
       });
 
-      // แคชเข้า itemMasterCache ไว้เพื่อคราวต่อไปสแกนเจอทันที
       itemMasterCache[code] = {
         name: name,
         group: group,
@@ -2522,7 +2563,7 @@
 
       payload.items.forEach(item => {
         const packSize = Number(item.packSize) || 1;
-        const price = Number(item.price) || 0;
+        const priceIncVat = getItemPriceIncVat(item);
         const rawStock = Number(item.sysStock) || 0;
 
         const actBox = Number(item.actBox) || 0;
@@ -2530,10 +2571,10 @@
         const actTotalPcs = (actBox * packSize) + actPcs;
         const actDecimal = actTotalPcs / packSize;
         const diffDecimal = actDecimal - rawStock;
-        const diffVal = diffDecimal * price;
+        const diffVal = diffDecimal * priceIncVat;
 
-        totalSysVal += rawStock * price;
-        totalActVal += actDecimal * price;
+        totalSysVal += rawStock * priceIncVat;
+        totalActVal += actDecimal * priceIncVat;
         totalDiffVal += diffVal;
 
         totalSysUnits += Math.round(rawStock);
@@ -2546,7 +2587,7 @@
       const unitSign = diffUnits > 0 ? "+" : "";
 
       const messageText = 
-`📦 สรุปผลการตรวจนับสต๊อก
+`📦 สรุปผลการตรวจนับสต๊อก (รวม VAT)
 --------------------------
 🏢 ทะเบียน/คลัง: ${payload.location}
 👤 ผู้นับ: ${payload.auditor}
@@ -2591,7 +2632,7 @@
 
       const uncounted = targetItems.filter(i => (i.actBox === undefined || i.actBox === "") && (i.actPcs === undefined || i.actPcs === ""));
       if (uncounted.length > 0) {
-        showCustomAlert(uncounted);
+        showCustomAlert(uncounted, "UNCOUNTED");
         return;
       }
 
@@ -2649,22 +2690,50 @@
       document.getElementById("errorDetailModal").classList.remove("hidden");
     }
 
-    function showCustomAlert(uncountedItems) {
+    function showCustomAlert(items, type = "UNCOUNTED") {
       const listDiv = document.getElementById("customAlertList");
-      listDiv.innerHTML = "";
-      document.getElementById("customAlertSubtitle").innerText = `พบสินค้ายังไม่ได้ระบุจำนวนนับ ${uncountedItems.length} รายการ:`;
+      const titleEl = document.getElementById("customAlertTitle");
+      const subheaderEl = document.getElementById("customAlertSubheader");
+      const subtitleEl = document.getElementById("customAlertSubtitle");
+      const tipEl = document.getElementById("customAlertTip");
 
-      uncountedItems.forEach(item => {
-        listDiv.innerHTML += `
-          <div class="py-1 flex justify-between items-center">
-            <div>
-              <span class="font-bold text-slate-800">${item.itemCode}</span>
-              <span class="text-slate-500 text-[10px] block">${item.itemName}</span>
+      listDiv.innerHTML = "";
+
+      if (type === "MISSING_PRICE") {
+        titleEl.innerText = "แจ้งเตือนพบสินค้าไม่มีราคาขายในระบบ";
+        subheaderEl.innerText = "กรุณาตรวจสอบราคาใน Master Data หรือติดต่อฝ่ายบัญชี/ไอที";
+        subtitleEl.innerText = `พบรายการสินค้าที่ราคาเป็น 0.00 ฿ จำนวน ${items.length} รายการ:`;
+        tipEl.innerHTML = `💡 สินค้าที่ไม่มีราคาขายจะคำนวณมูลค่ารวมเป็น 0.00 ฿ (ยอดเงินรวม VAT จะไม่สะท้อนมูลค่าจริง)`;
+
+        items.forEach(item => {
+          listDiv.innerHTML += `
+            <div class="py-1 flex justify-between items-center">
+              <div>
+                <span class="font-bold text-slate-800">${item.itemCode}</span>
+                <span class="text-slate-500 text-[10px] block">${item.itemName} (${item.itemGroup || '-'})</span>
+              </div>
+              <span class="text-rose-600 font-bold bg-rose-50 px-1.5 py-0.5 rounded border border-rose-200 text-[10px]">ไม่มีราคาขาย</span>
             </div>
-            <span class="text-rose-600 font-bold bg-rose-50 px-1.5 py-0.5 rounded border border-rose-200 text-[10px]">ยังไม่นับ</span>
-          </div>
-        `;
-      });
+          `;
+        });
+      } else {
+        titleEl.innerText = "แจ้งเตือนสินค้ายังไม่ได้ลงยอดนับ";
+        subheaderEl.innerText = "กรุณาตรวจสอบและกรอกยอดนับจริงให้ครบถ้วน";
+        subtitleEl.innerText = `พบสินค้ายังไม่ได้ระบุจำนวนนับ ${items.length} รายการ:`;
+        tipEl.innerHTML = `💡 หากสินค้าไม่มีอยู่จริงบนรถ ให้กรอกเลข <strong>"0"</strong> ในช่องนับจริง`;
+
+        items.forEach(item => {
+          listDiv.innerHTML += `
+            <div class="py-1 flex justify-between items-center">
+              <div>
+                <span class="font-bold text-slate-800">${item.itemCode}</span>
+                <span class="text-slate-500 text-[10px] block">${item.itemName}</span>
+              </div>
+              <span class="text-rose-600 font-bold bg-rose-50 px-1.5 py-0.5 rounded border border-rose-200 text-[10px]">ยังไม่นับ</span>
+            </div>
+          `;
+        });
+      }
 
       document.getElementById("customAlertModal").classList.remove("hidden");
     }
@@ -2945,20 +3014,23 @@
       const tbody = document.getElementById("blankTableBody");
       tbody.innerHTML = "";
 
-      let lastGroup = null;
+      let lastGroupKey = null;
 
       currentItems.forEach((item, i) => {
         const packSize = Number(item.packSize) || 1;
         const isEA = packSize <= 1;
         const sysParsed = parseStockValue(item.sysStock, packSize);
+        const priceIncVat = getItemPriceIncVat(item);
 
         const currentGroup = item.itemGroup || "อื่นๆ";
-        if (currentGroup !== lastGroup) {
-          lastGroup = currentGroup;
+        const groupKey = `${currentGroup}__P${priceIncVat.toFixed(2)}`;
+
+        if (groupKey !== lastGroupKey) {
+          lastGroupKey = groupKey;
           tbody.innerHTML += `
             <tr class="group-row-print border-y border-slate-300">
               <td colspan="8" class="px-2.5 py-1 text-left text-[10px] uppercase font-bold tracking-wide">
-                🏷️ กลุ่มสินค้า: ${lastGroup}
+                🏷️ กลุ่มสินค้า: ${currentGroup} (ราคาขาย: ${priceIncVat.toLocaleString(undefined, {minimumFractionDigits: 2})} ฿ รวม VAT)
               </td>
             </tr>
           `;
@@ -2991,6 +3063,9 @@
       });
     }
 
+    // ==========================================
+    // 🖨️ RENDER REPORT VIEW: จัดกลุ่มแยกตามราคา และคำนวณยอดรวม VAT
+    // ==========================================
     function renderReportView(data, dateStr) {
       document.getElementById("mainApp").classList.add("hidden");
       document.getElementById("printBlankSheetView").classList.add("hidden");
@@ -3019,7 +3094,10 @@
       let grandTotalDiffBox = 0;
       let grandTotalDiffPcs = 0;
       
-      let currentGroup = null;
+      let currentGroupKey = null;
+      let currentGroupName = "";
+      let currentGroupPrice = 0;
+
       let grpSysVal = 0;
       let grpActVal = 0;
       let grpDiffVal = 0;
@@ -3033,8 +3111,8 @@
 
       const groupSummaryMap = new Map();
 
-      function appendGroupSubtotalRow(grpName, sVal, aVal, dVal, sBox, sPcs, aBox, aPcs, dBox, dPcs) {
-        if (!grpName) return;
+      function appendGroupSubtotalRow(grpLabel, sVal, aVal, dVal, sBox, sPcs, aBox, aPcs, dBox, dPcs) {
+        if (!grpLabel) return;
         
         const isZero = Math.abs(dVal) < 0.01;
         const color = isZero ? 'text-slate-800' : (dVal < 0 ? 'text-rose-600' : 'text-emerald-700');
@@ -3044,7 +3122,7 @@
         tbody.innerHTML += `
           <tr class="group-subtotal-print border-b-2 border-slate-400 font-bold text-[9px]">
             <td colspan="4" class="p-1 text-right uppercase tracking-wide">
-              💰 รวมกลุ่ม [${grpName}]:
+              💰 รวมกลุ่ม [${grpLabel}] (รวม VAT):
             </td>
             <td class="p-0.5 text-center mono-num">${sBox}</td>
             <td class="p-0.5 text-center mono-num text-slate-500">${sPcs > 0 ? sPcs : '-'}</td>
@@ -3065,7 +3143,8 @@
 
       data.items.forEach((item, i) => {
         const packSize = Number(item.packSize) || 1;
-        const price = Number(item.price) || 0;
+        const priceIncVat = getItemPriceIncVat(item);
+        const vatRate = getItemVatRate(item.itemCode);
         const isEA = packSize <= 1;
         const grp = item.itemGroup || "อื่นๆ";
         
@@ -3082,9 +3161,10 @@
         const diffBoxPart = Math.trunc(diffPcs / packSize);
         const diffPcsPart = Math.abs(diffPcs % packSize);
 
-        const sysVal = sysStockNum * price;
-        const actVal = actDecimal * price;
-        const diffVal = diffDecimal * price;
+        // คำนวณมูลค่ารวม VAT
+        const sysVal = sysStockNum * priceIncVat;
+        const actVal = actDecimal * priceIncVat;
+        const diffVal = diffDecimal * priceIncVat;
 
         totalSysVal += sysVal;
         totalActVal += actVal;
@@ -3100,18 +3180,25 @@
         grandTotalDiffBox += diffBoxPart;
         grandTotalDiffPcs += (!isEA ? diffPcsPart : 0);
 
-        const grpSummary = groupSummaryMap.get(grp) || { diffVal: 0, diffPcs: 0, packSize: packSize, isEA: isEA };
+        // Key สำหรับแยกกลุ่มสินค้าหากคนละราคาขาย
+        const groupKey = `${grp}__P${priceIncVat.toFixed(2)}`;
+        const groupLabel = `${grp} (${priceIncVat.toFixed(2)} ฿)`;
+
+        const grpSummary = groupSummaryMap.get(groupLabel) || { diffVal: 0, diffPcs: 0, packSize: packSize, isEA: isEA };
         grpSummary.diffVal += diffVal;
         grpSummary.diffPcs += diffPcs;
         grpSummary.packSize = packSize;
         grpSummary.isEA = isEA;
-        groupSummaryMap.set(grp, grpSummary);
+        groupSummaryMap.set(groupLabel, grpSummary);
 
-        if (grp !== currentGroup) {
-          if (currentGroup !== null) {
-            appendGroupSubtotalRow(currentGroup, grpSysVal, grpActVal, grpDiffVal, grpSysBoxSum, grpSysPcsSum, grpActBoxSum, grpActPcsSum, grpDiffBoxSum, grpDiffPcsSum);
+        if (groupKey !== currentGroupKey) {
+          if (currentGroupKey !== null) {
+            appendGroupSubtotalRow(`${currentGroupName} (ราคา ${currentGroupPrice.toFixed(2)} ฿)`, grpSysVal, grpActVal, grpDiffVal, grpSysBoxSum, grpSysPcsSum, grpActBoxSum, grpActPcsSum, grpDiffBoxSum, grpDiffPcsSum);
           }
-          currentGroup = grp;
+          currentGroupKey = groupKey;
+          currentGroupName = grp;
+          currentGroupPrice = priceIncVat;
+
           grpSysVal = 0;
           grpActVal = 0;
           grpDiffVal = 0;
@@ -3125,7 +3212,7 @@
           tbody.innerHTML += `
             <tr class="group-row-print border-y border-orange-200">
               <td colspan="14" class="px-2.5 py-1 text-left text-[10px] uppercase font-bold tracking-wide">
-                🏷 กลุ่มสินค้า: ${currentGroup}
+                🏷 กลุ่มสินค้า: ${currentGroupName} <span class="ml-2 font-mono text-[9px] bg-white px-2 py-0.5 rounded border border-orange-300 text-orange-800">ราคาขาย: ${priceIncVat.toLocaleString(undefined, {minimumFractionDigits: 2})} ฿ (VAT ${vatRate > 0 ? '7%' : '0%'})</span>
               </td>
             </tr>
           `;
@@ -3147,9 +3234,10 @@
             <td class="p-1 border-r border-slate-200 text-center">${i + 1}</td>
             <td class="p-1 border-r border-slate-200 leading-tight">
               <strong>${item.itemCode}</strong> - ${item.itemName}
+              <span class="text-[8px] font-mono text-slate-500">(${vatRate > 0 ? 'VAT 7%' : 'VAT 0%'})</span>
             </td>
             <td class="p-1 border-r border-slate-200 text-center">${item.uom || 'EA'}</td>
-            <td class="p-1 border-r border-slate-200 text-right mono-num">${price.toLocaleString(undefined, {minimumFractionDigits:2})}</td>
+            <td class="p-1 border-r border-slate-200 text-right mono-num font-bold">${priceIncVat.toLocaleString(undefined, {minimumFractionDigits:2})}</td>
             
             <td class="p-1 border-r border-slate-200 text-center mono-num font-semibold">${sysParsed.box}</td>
             <td class="p-1 border-r border-slate-200 text-center mono-num text-slate-500">${!isEA ? sysParsed.pcs : '-'}</td>
@@ -3168,8 +3256,8 @@
         `;
       });
 
-      if (currentGroup !== null) {
-        appendGroupSubtotalRow(currentGroup, grpSysVal, grpActVal, grpDiffVal, grpSysBoxSum, grpSysPcsSum, grpActBoxSum, grpActPcsSum, grpDiffBoxSum, grpDiffPcsSum);
+      if (currentGroupKey !== null) {
+        appendGroupSubtotalRow(`${currentGroupName} (ราคา ${currentGroupPrice.toFixed(2)} ฿)`, grpSysVal, grpActVal, grpDiffVal, grpSysBoxSum, grpSysPcsSum, grpActBoxSum, grpActPcsSum, grpDiffBoxSum, grpDiffPcsSum);
       }
 
       const rptSysValEl = document.getElementById("rptSumSysVal");
@@ -3210,7 +3298,7 @@
 
       tfoot.innerHTML = `
         <tr class="bg-orange-100/70 border-t-2 border-slate-800 text-slate-900 font-black">
-          <td colspan="4" class="p-1.5 text-right font-bold uppercase">รวมทั้งสิ้น (Grand Total):</td>
+          <td colspan="4" class="p-1.5 text-right font-bold uppercase">รวมทั้งสิ้น (Grand Total - Inc. VAT):</td>
           <td class="p-1 text-center mono-num text-xs font-bold">${grandTotalSysBox.toLocaleString()}</td>
           <td class="p-1 text-center mono-num text-xs font-bold">${grandTotalSysPcs > 0 ? grandTotalSysPcs : '-'}</td>
           <td class="p-1 text-center mono-num text-xs font-bold text-orange-700">${grandTotalActBox.toLocaleString()}</td>
@@ -3227,7 +3315,7 @@
       const rptCatDiv = document.getElementById("rptCategorySummary");
       if (rptCatDiv) {
         rptCatDiv.innerHTML = "";
-        groupSummaryMap.forEach((grpData, grpName) => {
+        groupSummaryMap.forEach((grpData, grpLabel) => {
           const val = Number(grpData.diffVal) || 0;
           const dPcs = Number(grpData.diffPcs) || 0;
           const pSize = Number(grpData.packSize) || 1;
@@ -3252,7 +3340,7 @@
           rptCatDiv.innerHTML += `
             <div class="border rounded-xl p-2 flex justify-between items-center ${color}">
               <div class="truncate max-w-[140px]">
-                <span class="font-bold text-[10px] block truncate text-slate-900">${grpName}</span>
+                <span class="font-bold text-[10px] block truncate text-slate-900">${grpLabel}</span>
                 <span class="text-[9px] opacity-80 font-mono">(${isZero ? 'ยอดตรง' : countText})</span>
               </div>
               <span class="mono-num font-black text-xs shrink-0">${isZero ? '0.00 ฿' : sign + val.toLocaleString(undefined, {minimumFractionDigits: 2}) + ' ฿'}</span>

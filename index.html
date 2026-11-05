@@ -3445,3 +3445,114 @@
 
 </body>
 </html>
+// --- ส่งรายงานผลการตรวจนับเข้า LINE Notify / LIFF Webhook ---
+    async function sendAuditReportToLine(payload, auditTimestamp) {
+      if (typeof liff === "undefined" || !liff.isLoggedIn()) return;
+
+      try {
+        let diffCount = 0;
+        let diffGrossVal = 0;
+
+        payload.items.forEach(item => {
+          const packSize = Number(item.packSize) || 1;
+          const price = getItemPriceIncVat(item);
+          const sysParsed = parseStockValue(item.sysStock, packSize);
+          const aBox = item.actBox !== "" ? Number(item.actBox) : 0;
+          const aPcs = item.actPcs !== "" ? Number(item.actPcs) : 0;
+          const actTotalPcs = (aBox * packSize) + aPcs;
+          const diffPcs = actTotalPcs - sysParsed.totalPcs;
+
+          if (diffPcs !== 0) {
+            diffCount++;
+            diffGrossVal += (diffPcs / packSize) * price;
+          }
+        });
+
+        const sign = diffGrossVal > 0 ? "+" : "";
+        const flexMessage = {
+          type: "text",
+          text: `📦 [รายงานผลตรวจนับสต๊อก]\nคลัง/ทะเบียน: ${payload.location}\nผู้นับ: ${payload.auditor}\nรอบเวลา: ${auditTimestamp}\nจำนวนรายการต่าง: ${diffCount} รายการ\nมูลค่าผลต่างสุทธิ: ${sign}${diffGrossVal.toLocaleString(undefined, {minimumFractionDigits: 2})} บาท\nพิกัด GPS: ${payload.coordinates || 'ไม่ระบุ'}`
+        };
+
+        await liff.sendMessages([flexMessage]);
+      } catch (err) {
+        console.warn("ส่งข้อความเข้า LINE ไม่สำเร็จ:", err);
+      }
+    }
+
+    // --- ฟังก์ชันดาวน์โหลดสำรองข้อมูลเป็น CSV ---
+    function exportAuditToCSV() {
+      if (!currentItems || currentItems.length === 0) {
+        return alert("ไม่มีข้อมูลสต๊อกสำหรับส่งออก");
+      }
+
+      const loc = document.getElementById("locSelect").value || "Stock";
+      let csvContent = "\uFEFFลำดับ,รหัสสินค้า,ชื่อสินค้า,กลุ่มสินค้า,ราคาขาย(รวมVAT),สต๊อกระบบ(กล่อง),สต๊อกระบบ(เศษ),นับได้(กล่อง),นับได้(เศษ),ผลต่าง(กล่อง),ผลต่าง(เศษ),มูลค่าผลต่าง,หมายเหตุ\n";
+
+      currentItems.forEach((item, index) => {
+        const packSize = Number(item.packSize) || 1;
+        const isEA = packSize <= 1;
+        const price = getItemPriceIncVat(item);
+        const sysParsed = parseStockValue(item.sysStock, packSize);
+
+        const aBox = item.actBox !== "" && item.actBox !== undefined ? Number(item.actBox) : "";
+        const aPcs = item.actPcs !== "" && item.actPcs !== undefined ? Number(item.actPcs) : "";
+
+        let dBox = "", dPcs = "", diffValStr = "0.00";
+        if (aBox !== "" || aPcs !== "") {
+          const actTotalPcs = ((Number(aBox) || 0) * packSize) + (Number(aPcs) || 0);
+          const diffPcs = actTotalPcs - sysParsed.totalPcs;
+          dBox = Math.trunc(diffPcs / packSize);
+          dPcs = !isEA ? Math.abs(diffPcs % packSize) : 0;
+          diffValStr = ((diffPcs / packSize) * price).toFixed(2);
+        }
+
+        const cleanName = `"${String(item.itemName || '').replace(/"/g, '""')}"`;
+        const cleanGroup = `"${String(item.itemGroup || '').replace(/"/g, '""')}"`;
+        const cleanRemark = `"${String(item.remark || '').replace(/"/g, '""')}"`;
+
+        csvContent += `${index + 1},${item.itemCode},${cleanName},${cleanGroup},${price.toFixed(2)},${sysParsed.box},${sysParsed.pcs},${aBox},${aPcs},${dBox},${dPcs},${diffValStr},${cleanRemark}\n`;
+      });
+
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const link = document.createElement("a");
+      const url = URL.createObjectURL(blob);
+      link.setAttribute("href", url);
+      link.setAttribute("download", `Stock_Audit_${loc}_${formatDateTime(new Date()).replace(/[/ :]/g, '_')}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    // --- จัดการป๊อปอัปแจ้งข้อผิดพลาด (Error Modal) ---
+    function showErrorDetail(msg) {
+      const errBox = document.getElementById("errorDetailText");
+      if (errBox) errBox.innerText = msg;
+      const modal = document.getElementById("errorDetailModal");
+      if (modal) modal.classList.remove("hidden");
+    }
+
+    // กำหนดการกดปุ่ม Enter ในกล่องค้นหา
+    document.addEventListener("DOMContentLoaded", () => {
+      const searchBox = document.getElementById("searchInput");
+      if (searchBox) {
+        searchBox.addEventListener("keypress", (e) => {
+          if (e.key === "Enter") applyFilters();
+        });
+      }
+    });
+  </script>
+
+  <!-- Loading Indicator Overlay -->
+  <div id="loadingOverlay" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex flex-col items-center justify-center p-4 hidden no-print">
+    <div class="bg-white p-5 rounded-3xl shadow-2xl flex flex-col items-center gap-3 border border-slate-100 max-w-xs text-center">
+      <div class="w-10 h-10 border-4 border-orange-500 border-t-transparent rounded-full animate-spin"></div>
+      <div>
+        <h4 id="loadingText" class="text-xs font-bold text-slate-800">กำลังประมวลผล...</h4>
+        <p class="text-[10px] text-slate-400 mt-0.5">กรุณารอสักครู่ ระบบกำลังทำงาน</p>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>

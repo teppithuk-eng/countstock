@@ -331,7 +331,7 @@
                 <th class="p-2">สินค้า</th>
                 <th class="p-1.5 text-right whitespace-nowrap">ราคาขาย (รวม VAT)</th>
                 <th class="p-1.5 text-center whitespace-nowrap">ระบบ</th>
-                <th class="p-1.5 text-center min-w-[190px] whitespace-nowrap">นับจริง (คีย์ / ลัด)</th>
+                <th class="p-1.5 text-center min-w-[200px] whitespace-nowrap">นับจริง (คีย์ / ลัด)</th>
                 <th class="p-1.5 text-center min-w-[70px] whitespace-nowrap">ต่าง</th>
                 <th class="p-1.5 text-right min-w-[85px] whitespace-nowrap">มูลค่าต่าง (รวม VAT)</th>
                 <th class="p-1.5">หมายเหตุ</th>
@@ -374,7 +374,7 @@
                   <span class="text-[10px] font-bold text-slate-600 mb-1" id="focusLabelBox">กล่อง</span>
                   <div class="flex items-center gap-1">
                     <button onclick="adjustFocusBox(-1)" class="w-9 h-9 bg-white border border-slate-300 active:bg-slate-200 rounded-xl font-black text-lg shadow-sm">-</button>
-                    <input type="number" id="focusInputBox" min="0" max="9999" oninput="updateFocusInput(this.value, null)" class="w-16 h-10 text-center font-bold text-lg text-orange-600 border border-slate-300 rounded-xl shadow-inner focus:outline-none mono-num">
+                    <input type="number" id="focusInputBox" min="0" max="9999999" oninput="updateFocusInput(this.value, null)" class="w-20 h-10 text-center font-bold text-lg text-orange-600 border border-slate-300 rounded-xl shadow-inner focus:outline-none mono-num">
                     <button onclick="adjustFocusBox(1)" class="w-9 h-9 bg-white border border-slate-300 active:bg-slate-200 rounded-xl font-black text-lg shadow-sm">+</button>
                   </div>
                 </div>
@@ -555,7 +555,7 @@
             <span class="text-[10px] font-bold text-orange-700 uppercase block">ยอดนับจริง (หน้างาน)</span>
             <div class="flex items-center justify-center gap-1 mt-0.5">
               <button onclick="adjustScannedItemQty(-1)" class="w-7 h-7 bg-white border border-slate-300 rounded-md font-black text-sm active:bg-slate-100 shadow-xs">-</button>
-              <input type="number" id="scanCardQtyInput" min="0" oninput="directUpdateScannedQty(this.value)" class="w-14 h-7 text-center text-base font-black text-orange-600 mono-num border border-slate-300 rounded-md bg-white focus:outline-none focus:border-orange-500 shadow-inner">
+              <input type="number" id="scanCardQtyInput" min="0" oninput="directUpdateScannedQty(this.value)" class="w-16 h-7 text-center text-base font-black text-orange-600 mono-num border border-slate-300 rounded-md bg-white focus:outline-none focus:border-orange-500 shadow-inner">
               <button onclick="adjustScannedItemQty(1)" class="w-7 h-7 bg-white border border-slate-300 rounded-md font-black text-sm active:bg-slate-100 shadow-xs">+</button>
             </div>
           </div>
@@ -1875,9 +1875,9 @@
                   <span class="text-[8px] text-slate-400 font-bold">${isEA ? 'EA' : 'กล่อง'}</span>
                   <div class="inline-flex items-center rounded-lg border border-slate-300 shadow-sm bg-white overflow-hidden">
                     <button onclick="adjustBox(${index}, -1)" class="px-1.5 py-0.5 bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-slate-700 font-bold border-r border-slate-200 select-none text-xs">-</button>
-                    <input type="number" id="input-box-${index}" min="0" max="9999" value="${actBoxVal}" 
+                    <input type="number" id="input-box-${index}" min="0" max="9999999" value="${actBoxVal}" 
                       placeholder="0" oninput="updateBoxPieces(${index}, this.value, null)"
-                      class="w-10 sm:w-12 p-0.5 text-center font-bold text-orange-600 mono-num text-xs focus:outline-none">
+                      class="w-14 sm:w-16 p-0.5 text-center font-bold text-orange-600 mono-num text-xs focus:outline-none">
                     <button onclick="adjustBox(${index}, 1)" class="px-1.5 py-0.5 bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-slate-700 font-bold border-l border-slate-200 select-none text-xs">+</button>
                   </div>
                 </div>
@@ -2160,7 +2160,7 @@
           currentItems[index].actBox = "";
         } else {
           let b = Math.max(0, parseInt(boxVal, 10) || 0);
-          if (b > 9999) b = 9999;
+          if (b > 9999999) b = 9999999;
           currentItems[index].actBox = b;
         }
       }
@@ -2183,7 +2183,7 @@
 
     function adjustBox(index, delta) {
       let currentVal = currentItems[index].actBox === "" || currentItems[index].actBox === undefined ? 0 : Number(currentItems[index].actBox);
-      let newVal = Math.max(0, Math.min(9999, currentVal + delta));
+      let newVal = Math.max(0, Math.min(9999999, currentVal + delta));
       currentItems[index].actBox = newVal;
       updateRowDisplay(index);
       recalcSummary();
@@ -2199,7 +2199,7 @@
         const addBox = Math.floor(newVal / packSize);
         newVal = newVal % packSize;
         const currentBox = Number(currentItems[index].actBox) || 0;
-        currentItems[index].actBox = Math.min(9999, currentBox + addBox);
+        currentItems[index].actBox = Math.min(9999999, currentBox + addBox);
       } else if (newVal < 0) {
         newVal = 0;
       }
